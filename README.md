@@ -164,3 +164,4 @@ pwa-front/
 - [Backend README](server/README.md)
 - [Frontend README](pwa-front/README.md)
 - [AI Docs](AI-DOCS/01_PROMPT_MAESTRO.md)
+# Softwre-Pasteleria
