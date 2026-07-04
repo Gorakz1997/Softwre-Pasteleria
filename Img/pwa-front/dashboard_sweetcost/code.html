@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SweetCost - Baker Dashboard</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Google Fonts: Nunito Sans -->
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary-fixed": "#1d1c0a",
+                    "primary-fixed-dim": "#bcc2ff",
+                    "secondary-fixed-dim": "#cbc7ab",
+                    "on-secondary-fixed-variant": "#494832",
+                    "outline": "#767682",
+                    "inverse-primary": "#bcc2ff",
+                    "surface-container-low": "#f4f2ff",
+                    "on-primary": "#ffffff",
+                    "surface-container": "#edecff",
+                    "on-tertiary-container": "#9daaff",
+                    "on-error": "#ffffff",
+                    "on-surface": "#061157",
+                    "primary-container": "#303b8c",
+                    "secondary": "#615f48",
+                    "on-tertiary-fixed-variant": "#313f90",
+                    "on-secondary": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "on-surface-variant": "#454651",
+                    "surface": "#fbf8ff",
+                    "on-secondary-container": "#65644c",
+                    "tertiary-container": "#2d3b8c",
+                    "on-tertiary-fixed": "#000f5c",
+                    "surface-tint": "#4c57a9",
+                    "inverse-on-surface": "#f1efff",
+                    "tertiary": "#122376",
+                    "primary": "#172275",
+                    "on-error-container": "#93000a",
+                    "secondary-container": "#e4e1c3",
+                    "tertiary-fixed-dim": "#bbc3ff",
+                    "on-tertiary": "#ffffff",
+                    "on-primary-fixed-variant": "#343f90",
+                    "secondary-fixed": "#e7e3c6",
+                    "surface-dim": "#d4d7ff",
+                    "error": "#ba1a1a",
+                    "tertiary-fixed": "#dee0ff",
+                    "on-primary-container": "#a0aaff",
+                    "surface-container-highest": "#dfe0ff",
+                    "background": "#fbf8ff",
+                    "surface-variant": "#dfe0ff",
+                    "surface-container-high": "#e6e6ff",
+                    "inverse-surface": "#20296c",
+                    "outline-variant": "#c6c5d3",
+                    "surface-bright": "#fbf8ff",
+                    "surface-container-lowest": "#ffffff",
+                    "primary-fixed": "#dfe0ff",
+                    "on-primary-fixed": "#000b62",
+                    "on-background": "#061157"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "12px",
+                    "2xl": "24px",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "container-padding-desktop": "40px",
+                    "stack-md": "16px",
+                    "gutter": "16px",
+                    "base": "8px",
+                    "stack-lg": "32px",
+                    "stack-sm": "8px",
+                    "container-padding-mobile": "20px"
+            },
+            "fontFamily": {
+                    "headline-lg-mobile": ["Nunito Sans"],
+                    "label-md": ["Nunito Sans"],
+                    "body-lg": ["Nunito Sans"],
+                    "title-md": ["Nunito Sans"],
+                    "display-lg": ["Nunito Sans"],
+                    "headline-lg": ["Nunito Sans"],
+                    "label-sm": ["Nunito Sans"],
+                    "body-md": ["Nunito Sans"]
+            },
+            "fontSize": {
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "26px", "fontWeight": "400"}],
+                    "title-md": ["20px", {"lineHeight": "28px", "fontWeight": "700"}],
+                    "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "headline-lg": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #FFFBEA; /* Override background for brand identity */
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+        @media (max-width: 768px) {
+            .bento-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        .custom-shadow {
+            box-shadow: 0 12px 24px -10px rgba(23, 34, 117, 0.05);
+        }
+        .glass-card {
+            background: rgba(247, 242, 216, 0.8);
+            backdrop-filter: blur(8px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="font-body-md text-on-background pb-24 md:pb-0 md:pl-80">
+<!-- Navigation Drawer (Desktop) -->
+<nav class="hidden md:flex flex-col gap-base p-stack-md h-screen w-80 fixed left-0 top-0 z-40 bg-surface-container-lowest">
+<div class="mb-stack-lg p-6">
+<h1 class="font-headline-lg text-headline-lg text-primary">SweetCost Kitchen</h1>
+</div>
+<!-- Dashboard Active -->
+<a class="text-primary font-bold bg-secondary-container rounded-full px-6 py-3 flex items-center gap-4 transition-all duration-200 hover:translate-x-1" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-title-md text-title-md">Dashboard</span>
+</a>
+<a class="text-on-surface-variant px-6 py-3 flex items-center gap-4 hover:bg-surface-container-high rounded-full transition-all duration-200" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-title-md text-title-md">My Recipes</span>
+</a>
+<a class="text-on-surface-variant px-6 py-3 flex items-center gap-4 hover:bg-surface-container-high rounded-full transition-all duration-200" href="#">
+<span class="material-symbols-outlined">add_circle</span>
+<span class="font-title-md text-title-md">New Recipe</span>
+</a>
+<a class="text-on-surface-variant px-6 py-3 flex items-center gap-4 hover:bg-surface-container-high rounded-full transition-all duration-200" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-title-md text-title-md">Community</span>
+</a>
+<a class="text-on-surface-variant px-6 py-3 flex items-center gap-4 hover:bg-surface-container-high rounded-full transition-all duration-200" href="#">
+<span class="material-symbols-outlined">favorite</span>
+<span class="font-title-md text-title-md">Favorites</span>
+</a>
+<div class="mt-auto border-t border-outline-variant pt-stack-md">
+<a class="text-on-surface-variant px-6 py-3 flex items-center gap-4 hover:bg-surface-container-high rounded-full transition-all" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-title-md text-title-md">Settings</span>
+</a>
+</div>
+</nav>
+<!-- Top App Bar -->
+<header class="docked full-width top-0 sticky z-30 bg-surface h-20 flex justify-between items-center w-full px-container-padding-mobile md:px-container-padding-desktop">
+<div class="flex items-center gap-4 flex-1">
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full pl-12 pr-4 py-3 bg-[#F1EDCF] border-none rounded-2xl focus:ring-2 focus:ring-primary text-on-surface-variant font-body-md text-body-md" placeholder="Buscar recetas..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden sm:flex items-center gap-2 px-4 py-2 bg-success-container rounded-full">
+<span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+<span class="text-label-sm font-label-sm text-on-surface">Online</span>
+</div>
+<button class="p-2 text-primary hover:bg-surface-container-high rounded-full transition-colors active:scale-95 duration-100">
+<span class="material-symbols-outlined">bakery_dining</span>
+</button>
+</div>
+</header>
+<main class="px-container-padding-mobile md:px-container-padding-desktop py-stack-md max-w-7xl mx-auto">
+<!-- Privacy Banner -->
+<div class="mb-stack-lg bg-primary text-on-primary-container p-6 rounded-2xl flex items-center gap-4 custom-shadow">
+<span class="material-symbols-outlined">lock</span>
+<p class="font-body-md text-body-md">Tus costos y márgenes son privados. Solo vos podés verlos.</p>
+</div>
+<!-- Summary Grid -->
+<div class="bento-grid mb-stack-lg">
+<!-- Card 1: My Recipes -->
+<div class="bg-[#F7F2D8] p-6 rounded-2xl flex flex-col justify-between h-40 group hover:bg-[#F1EDCF] transition-colors cursor-pointer">
+<div class="flex justify-between items-start">
+<span class="font-label-md text-label-md text-on-surface-variant">Mis recetas</span>
+<span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform">restaurant_menu</span>
+</div>
+<span class="font-display-lg text-display-lg text-primary">15</span>
+</div>
+<!-- Card 2: Public Recipes -->
+<div class="bg-[#F7F2D8] p-6 rounded-2xl flex flex-col justify-between h-40 group hover:bg-[#F1EDCF] transition-colors cursor-pointer">
+<div class="flex justify-between items-start">
+<span class="font-label-md text-label-md text-on-surface-variant">Recetas públicas</span>
+<span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform">public</span>
+</div>
+<span class="font-display-lg text-display-lg text-primary">5</span>
+</div>
+<!-- Card 3: Favorites -->
+<div class="bg-[#F7F2D8] p-6 rounded-2xl flex flex-col justify-between h-40 group hover:bg-[#F1EDCF] transition-colors cursor-pointer">
+<div class="flex justify-between items-start">
+<span class="font-label-md text-label-md text-on-surface-variant">Favoritos</span>
+<span class="material-symbols-outlined text-primary group-hover:scale-110 transition-transform">favorite</span>
+</div>
+<span class="font-display-lg text-display-lg text-primary">8</span>
+</div>
+<!-- Card 4: Default Margin -->
+<div class="bg-secondary-container p-6 rounded-2xl flex flex-col justify-between h-40 group transition-all">
+<div class="flex justify-between items-start">
+<span class="font-label-md text-label-md text-on-secondary-container">Margen por defecto</span>
+<span class="material-symbols-outlined text-primary">trending_up</span>
+</div>
+<span class="font-display-lg text-display-lg text-primary">35%</span>
+</div>
+</div>
+<!-- Featured Section & Quick Actions -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-stack-lg mb-stack-lg">
+<!-- Featured: Cost Metrics -->
+<div class="lg:col-span-2 bg-[#F1EDCF] rounded-2xl overflow-hidden relative min-h-[300px] custom-shadow p-8 flex flex-col justify-end">
+<div class="absolute top-0 right-0 p-8 opacity-20">
+<span class="material-symbols-outlined text-[120px]" style="font-variation-settings: 'FILL' 1;">analytics</span>
+</div>
+<div class="relative z-10">
+<h3 class="font-headline-lg text-headline-lg text-primary mb-2">Costo promedio de producción</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-6 max-w-sm">Basado en tus últimas 10 recetas activas y los precios de mercado actuales de tus proveedores.</p>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-primary">$4.250</span>
+<span class="font-label-md text-label-md text-error flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">arrow_upward</span> 3.2%
+                        </span>
+</div>
+</div>
+</div>
+<!-- Quick Actions -->
+<div class="flex flex-col gap-4">
+<h4 class="font-title-md text-title-md text-on-surface px-2">Acciones Rápidas</h4>
+<button class="flex items-center gap-4 bg-primary text-on-primary w-full p-6 rounded-2xl hover:brightness-110 transition-all active:scale-95">
+<span class="material-symbols-outlined">edit_note</span>
+<span class="font-label-md text-label-md">Crear receta manual</span>
+</button>
+<button class="flex items-center gap-4 bg-[#F7F2D8] text-primary w-full p-6 rounded-2xl hover:bg-[#F1EDCF] transition-all active:scale-95 border-2 border-primary/10">
+<span class="material-symbols-outlined">upload_file</span>
+<span class="font-label-md text-label-md">Subir PDF o foto</span>
+</button>
+<button class="flex items-center gap-4 bg-surface text-primary w-full p-6 rounded-2xl hover:bg-surface-container-high transition-all active:scale-95 border-2 border-outline-variant">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-label-md text-label-md">Explorar comunidad</span>
+</button>
+</div>
+</div>
+<!-- Recent Recipes -->
+<section class="mb-stack-lg">
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-headline-lg text-headline-lg text-on-surface">Recetas Recientes</h3>
+<button class="text-primary font-label-md text-label-md hover:underline">Ver todas</button>
+</div>
+<div class="flex flex-col gap-4 overflow-y-auto max-h-[600px] pr-2">
+<!-- Recipe Item 1 -->
+<div class="bg-surface-container-lowest p-4 rounded-2xl flex items-center gap-4 border border-outline-variant hover:shadow-md transition-all group">
+<div class="w-16 h-16 rounded-xl bg-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">cake</span>
+</div>
+<div class="flex-1">
+<h5 class="font-title-md text-title-md text-on-surface">Cheesecake de Frutos Rojos</h5>
+<p class="font-body-md text-body-md text-on-surface-variant italic">Costo: $1.200 / Porción</p>
+</div>
+<div class="text-right">
+<span class="block font-label-md text-label-md text-primary">Margen 42%</span>
+<span class="block text-label-sm text-on-surface-variant">Hace 2 horas</span>
+</div>
+<button class="p-2 rounded-full hover:bg-surface-container-high opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+<!-- Recipe Item 2 -->
+<div class="bg-surface-container-lowest p-4 rounded-2xl flex items-center gap-4 border border-outline-variant hover:shadow-md transition-all group">
+<div class="w-16 h-16 rounded-xl bg-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">bakery_dining</span>
+</div>
+<div class="flex-1">
+<h5 class="font-title-md text-title-md text-on-surface">Croissant Clásico x12</h5>
+<p class="font-body-md text-body-md text-on-surface-variant italic">Costo: $850 / Unidad</p>
+</div>
+<div class="text-right">
+<span class="block font-label-md text-label-md text-primary">Margen 38%</span>
+<span class="block text-label-sm text-on-surface-variant">Ayer</span>
+</div>
+<button class="p-2 rounded-full hover:bg-surface-container-high opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+<!-- Recipe Item 3 -->
+<div class="bg-surface-container-lowest p-4 rounded-2xl flex items-center gap-4 border border-outline-variant hover:shadow-md transition-all group">
+<div class="w-16 h-16 rounded-xl bg-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">cookie</span>
+</div>
+<div class="flex-1">
+<h5 class="font-title-md text-title-md text-on-surface">Cookies con Chips XL</h5>
+<p class="font-body-md text-body-md text-on-surface-variant italic">Costo: $350 / Unidad</p>
+</div>
+<div class="text-right">
+<span class="block font-label-md text-label-md text-primary">Margen 60%</span>
+<span class="block text-label-sm text-on-surface-variant">Hace 3 días</span>
+</div>
+<button class="p-2 rounded-full hover:bg-surface-container-high opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 py-2 bg-surface shadow-md z-50 rounded-t-xl">
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl p-2 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-sm text-label-sm">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-label-sm text-label-sm">Recipes</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">add_circle</span>
+<span class="font-label-sm text-label-sm">New</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label-sm text-label-sm">Social</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined">favorite</span>
+<span class="font-label-sm text-label-sm">Likes</span>
+</a>
+</nav>
+<script>
+        // Micro-interaction for hover effects on cards
+        document.querySelectorAll('.bento-grid > div').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.classList.add('custom-shadow');
+            });
+            card.addEventListener('mouseleave', () => {
+                card.classList.remove('custom-shadow');
+            });
+        });
+
+        // Simple online status simulation
+        window.addEventListener('offline', () => {
+            const statusLabel = document.querySelector('.bg-success-container');
+            if (statusLabel) {
+                statusLabel.classList.replace('bg-success-container', 'bg-error-container');
+                statusLabel.querySelector('span:nth-child(2)').textContent = 'Offline';
+                statusLabel.querySelector('span:nth-child(1)').classList.replace('bg-green-500', 'bg-red-500');
+            }
+        });
+
+        window.addEventListener('online', () => {
+            const statusLabel = document.querySelector('.bg-error-container');
+            if (statusLabel) {
+                statusLabel.classList.replace('bg-error-container', 'bg-success-container');
+                statusLabel.querySelector('span:nth-child(2)').textContent = 'Online';
+                statusLabel.querySelector('span:nth-child(1)').classList.replace('bg-red-500', 'bg-green-500');
+            }
+        });
+    </script>
+</body></html>

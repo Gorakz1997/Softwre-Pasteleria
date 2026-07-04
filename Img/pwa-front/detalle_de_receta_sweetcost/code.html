@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SweetCost - Detalle de Receta</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#1d1c0a",
+                        "primary-fixed-dim": "#bcc2ff",
+                        "secondary-fixed-dim": "#cbc7ab",
+                        "on-secondary-fixed-variant": "#494832",
+                        "outline": "#767682",
+                        "inverse-primary": "#bcc2ff",
+                        "surface-container-low": "#f4f2ff",
+                        "on-primary": "#ffffff",
+                        "surface-container": "#edecff",
+                        "on-tertiary-container": "#9daaff",
+                        "on-error": "#ffffff",
+                        "on-surface": "#061157",
+                        "primary-container": "#303b8c",
+                        "secondary": "#615f48",
+                        "on-tertiary-fixed-variant": "#313f90",
+                        "on-secondary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "on-surface-variant": "#454651",
+                        "surface": "#fbf8ff",
+                        "on-secondary-container": "#65644c",
+                        "tertiary-container": "#2d3b8c",
+                        "on-tertiary-fixed": "#000f5c",
+                        "surface-tint": "#4c57a9",
+                        "inverse-on-surface": "#f1efff",
+                        "tertiary": "#122376",
+                        "primary": "#172275",
+                        "on-error-container": "#93000a",
+                        "secondary-container": "#e4e1c3",
+                        "tertiary-fixed-dim": "#bbc3ff",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed-variant": "#343f90",
+                        "secondary-fixed": "#e7e3c6",
+                        "surface-dim": "#d4d7ff",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed": "#dee0ff",
+                        "on-primary-container": "#a0aaff",
+                        "surface-container-highest": "#dfe0ff",
+                        "background": "#fbf8ff",
+                        "surface-variant": "#dfe0ff",
+                        "surface-container-high": "#e6e6ff",
+                        "inverse-surface": "#20296c",
+                        "outline-variant": "#c6c5d3",
+                        "surface-bright": "#fbf8ff",
+                        "surface-container-lowest": "#ffffff",
+                        "primary-fixed": "#dfe0ff",
+                        "on-primary-fixed": "#000b62",
+                        "on-background": "#061157"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "container-padding-desktop": "40px",
+                        "stack-md": "16px",
+                        "gutter": "16px",
+                        "base": "8px",
+                        "stack-lg": "32px",
+                        "stack-sm": "8px",
+                        "container-padding-mobile": "20px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Nunito Sans"],
+                        "label-md": ["Nunito Sans"],
+                        "body-lg": ["Nunito Sans"],
+                        "title-md": ["Nunito Sans"],
+                        "display-lg": ["Nunito Sans"],
+                        "headline-lg": ["Nunito Sans"],
+                        "label-sm": ["Nunito Sans"],
+                        "body-md": ["Nunito Sans"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                        "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "26px", "fontWeight": "400"}],
+                        "title-md": ["20px", {"lineHeight": "28px", "fontWeight": "700"}],
+                        "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "headline-lg": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Nunito Sans', sans-serif;
+            background-color: #fbf8ff; /* Soft cream/white from system */
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #dfe0ff;
+            border-radius: 10px;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-on-background">
+<!-- TopAppBar -->
+<header class="bg-surface dark:bg-surface docked full-width top-0 sticky z-50 flex justify-between items-center w-full px-container-padding-mobile md:px-container-padding-desktop h-20">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed-dim text-3xl">bakery_dining</span>
+<h1 class="font-display-lg text-display-lg text-primary dark:text-primary-fixed-dim">SweetCost</h1>
+</div>
+<div class="flex items-center gap-base">
+<span class="material-symbols-outlined text-primary">sync</span>
+<span class="text-primary dark:text-primary-fixed-dim font-bold">Syncing</span>
+</div>
+</header>
+<main class="max-w-6xl mx-auto px-container-padding-mobile md:px-container-padding-desktop py-stack-lg pb-32">
+<!-- Recipe Header Section -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-stack-lg mb-stack-lg">
+<div class="relative overflow-hidden rounded-[24px] shadow-sm">
+<img class="w-full h-80 md:h-[450px] object-cover" data-alt="A professional close-up photograph of a decadent multi-layered chocolate cake with gold leaf decorations, set on a marble pastry counter. The lighting is warm and cinematic, highlighting the creamy texture of the ganache. The background is a blurred high-end bakery kitchen with copper utensils. Soft pastel colors and warm cream tones dominate the aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmJ5idIq6nlLwoVXsVM4B7OlSOVtxT0R2WXn5V5QdnJGGu-vrz0rD0o78jhBj9T9EZpdwnsqKwcPcprs0HSTmGe7kvXpgZ3x3P_BWskMDKVlcPmsOytqudIs14RjblohZfcG0KlXSHYUfgoDibbGT1KuDxK2S5LjdRLxEqALF7Rt59omhUouYjSt3GqyAcHCUB2LwXsMYb4z0j4sRcUpHTw6oRE_xPePd0rXmb5BYNGB_bSR7YabuLvw"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex flex-col justify-end p-stack-md">
+<span class="inline-block bg-primary text-white px-3 py-1 rounded-full text-label-sm w-fit mb-2">Reposteria Fina</span>
+</div>
+</div>
+<div class="flex flex-col justify-between py-2">
+<div>
+<h2 class="font-headline-lg-mobile text-headline-lg-mobile md:font-headline-lg md:text-headline-lg text-primary mb-1">Macarons de Lavanda y Miel</h2>
+<div class="flex items-center gap-2 mb-stack-md">
+<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-bold text-label-sm">V</div>
+<p class="font-body-md text-on-surface-variant">Autor: <span class="font-bold text-on-surface">Vos</span></p>
+</div>
+<p class="font-body-md text-on-surface-variant mb-stack-lg max-w-prose">
+                        Una receta delicada que combina la fragancia floral de la lavanda orgánica con la dulzura profunda de la miel de pradera. Perfectos para eventos exclusivos.
+                    </p>
+</div>
+<!-- Action Buttons -->
+<div class="flex flex-wrap gap-base">
+<button class="bg-primary text-white h-14 px-8 rounded-xl font-title-md flex items-center gap-2 hover:scale-[1.02] transition-transform active:scale-95">
+<span class="material-symbols-outlined">edit</span>
+                        Editar
+                    </button>
+<button class="border-2 border-primary text-primary h-14 px-8 rounded-xl font-title-md flex items-center gap-2 hover:bg-primary/5 transition-colors active:scale-95">
+<span class="material-symbols-outlined">share</span>
+                        Compartir
+                    </button>
+<button class="text-error h-14 px-6 rounded-xl font-title-md flex items-center gap-2 hover:bg-error/5 transition-colors active:scale-95 ml-auto">
+<span class="material-symbols-outlined">delete</span>
+                        Eliminar
+                    </button>
+</div>
+</div>
+</section>
+<!-- Tabs Navigation -->
+<nav class="flex gap-base mb-stack-lg border-b border-outline-variant overflow-x-auto no-scrollbar">
+<button class="tab-btn active border-b-4 border-primary text-primary font-bold px-6 py-4 flex items-center gap-2 whitespace-nowrap" id="tab-btn-ingredientes" onclick="switchTab('ingredientes')">
+<span class="material-symbols-outlined">inventory_2</span>
+                Ingredientes
+            </button>
+<button class="tab-btn text-on-surface-variant px-6 py-4 flex items-center gap-2 whitespace-nowrap" id="tab-btn-pasos" onclick="switchTab('pasos')">
+<span class="material-symbols-outlined">format_list_numbered</span>
+                Pasos
+            </button>
+<button class="tab-btn text-on-surface-variant px-6 py-4 flex items-center gap-2 whitespace-nowrap" id="tab-btn-costos" onclick="switchTab('costos')">
+<span class="material-symbols-outlined">payments</span>
+                Costos (Privado)
+            </button>
+</nav>
+<!-- Tab: Ingredientes -->
+<div class="tab-content active" id="tab-ingredientes">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<div class="bg-surface-container-low p-stack-md rounded-[24px] flex justify-between items-center border border-outline-variant/30">
+<span class="font-body-lg text-on-surface">Harina de Almendras (Fina)</span>
+<span class="font-title-md text-primary bg-primary-container/10 px-4 py-2 rounded-xl">250g</span>
+</div>
+<div class="bg-surface-container-low p-stack-md rounded-[24px] flex justify-between items-center border border-outline-variant/30">
+<span class="font-body-lg text-on-surface">Azúcar Impalpable</span>
+<span class="font-title-md text-primary bg-primary-container/10 px-4 py-2 rounded-xl">250g</span>
+</div>
+<div class="bg-surface-container-low p-stack-md rounded-[24px] flex justify-between items-center border border-outline-variant/30">
+<span class="font-body-lg text-on-surface">Claras de Huevo (Temperatura ambiente)</span>
+<span class="font-title-md text-primary bg-primary-container/10 px-4 py-2 rounded-xl">180g</span>
+</div>
+<div class="bg-surface-container-low p-stack-md rounded-[24px] flex justify-between items-center border border-outline-variant/30">
+<span class="font-body-lg text-on-surface">Azúcar Granulada</span>
+<span class="font-title-md text-primary bg-primary-container/10 px-4 py-2 rounded-xl">150g</span>
+</div>
+<div class="bg-surface-container-low p-stack-md rounded-[24px] flex justify-between items-center border border-outline-variant/30">
+<span class="font-body-lg text-on-surface">Lavanda Seca Orgánica</span>
+<span class="font-title-md text-primary bg-primary-container/10 px-4 py-2 rounded-xl">10g</span>
+</div>
+<div class="bg-surface-container-low p-stack-md rounded-[24px] flex justify-between items-center border border-outline-variant/30">
+<span class="font-body-lg text-on-surface">Miel de Pradera</span>
+<span class="font-title-md text-primary bg-primary-container/10 px-4 py-2 rounded-xl">50g</span>
+</div>
+</div>
+</div>
+<!-- Tab: Pasos -->
+<div class="tab-content" id="tab-pasos">
+<div class="space-y-gutter">
+<div class="flex gap-stack-md items-start bg-white p-stack-md rounded-[24px] shadow-sm">
+<div class="bg-primary text-white w-10 h-10 rounded-full flex shrink-0 items-center justify-center font-bold">1</div>
+<p class="font-body-md text-on-surface pt-2">Tamizar la harina de almendras con el azúcar impalpable tres veces para asegurar una textura ultra fina.</p>
+</div>
+<div class="flex gap-stack-md items-start bg-white p-stack-md rounded-[24px] shadow-sm">
+<div class="bg-primary text-white w-10 h-10 rounded-full flex shrink-0 items-center justify-center font-bold">2</div>
+<p class="font-body-md text-on-surface pt-2">Realizar un merengue suizo con las claras y el azúcar granulada hasta obtener picos firmes y brillantes.</p>
+</div>
+<div class="flex gap-stack-md items-start bg-white p-stack-md rounded-[24px] shadow-sm">
+<div class="bg-primary text-white w-10 h-10 rounded-full flex shrink-0 items-center justify-center font-bold">3</div>
+<p class="font-body-md text-on-surface pt-2">Incorporar suavemente los secos al merengue realizando el proceso de macaronage hasta que la mezcla caiga en cinta.</p>
+</div>
+<div class="flex gap-stack-md items-start bg-white p-stack-md rounded-[24px] shadow-sm">
+<div class="bg-primary text-white w-10 h-10 rounded-full flex shrink-0 items-center justify-center font-bold">4</div>
+<p class="font-body-md text-on-surface pt-2">Manguear en tapetes de silicona, espolvorear la lavanda seca y dejar secar por 30-40 minutos antes de hornear a 150°C.</p>
+</div>
+</div>
+</div>
+<!-- Tab: Costos (Private Content) -->
+<div class="tab-content" id="tab-costos">
+<div class="bg-primary-container text-on-primary-container p-stack-md rounded-xl flex items-center gap-3 mb-stack-lg">
+<span class="material-symbols-outlined">lock</span>
+<p class="font-label-md">Estos datos son privados y no se comparten con otros usuarios.</p>
+</div>
+<div class="overflow-x-auto mb-stack-lg">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="text-on-surface-variant border-b border-outline-variant">
+<th class="py-4 px-2 font-label-md">Ingrediente</th>
+<th class="py-4 px-2 font-label-md text-right">Cant.</th>
+<th class="py-4 px-2 font-label-md text-right">Precio Unit.</th>
+<th class="py-4 px-2 font-label-md text-right">Subtotal</th>
+</tr>
+</thead>
+<tbody class="text-on-surface">
+<tr class="border-b border-outline-variant/30">
+<td class="py-4 px-2 font-body-md">Harina de Almendras</td>
+<td class="py-4 px-2 text-right">0.25 kg</td>
+<td class="py-4 px-2 text-right">$4.500</td>
+<td class="py-4 px-2 text-right font-bold">$1.125</td>
+</tr>
+<tr class="border-b border-outline-variant/30">
+<td class="py-4 px-2 font-body-md">Azúcar Impalpable</td>
+<td class="py-4 px-2 text-right">0.25 kg</td>
+<td class="py-4 px-2 text-right">$800</td>
+<td class="py-4 px-2 text-right font-bold">$200</td>
+</tr>
+<tr class="border-b border-outline-variant/30">
+<td class="py-4 px-2 font-body-md">Claras de Huevo</td>
+<td class="py-4 px-2 text-right">0.18 kg</td>
+<td class="py-4 px-2 text-right">$1.200</td>
+<td class="py-4 px-2 text-right font-bold">$216</td>
+</tr>
+<tr class="border-b border-outline-variant/30">
+<td class="py-4 px-2 font-body-md">Miel y Lavanda</td>
+<td class="py-4 px-2 text-right">1 pack</td>
+<td class="py-4 px-2 text-right">$450</td>
+<td class="py-4 px-2 text-right font-bold">$450</td>
+</tr>
+</tbody>
+<tfoot>
+<tr>
+<td class="py-6 px-2 text-right font-headline-lg-mobile text-on-surface-variant" colspan="3">Costo Total:</td>
+<td class="py-6 px-2 text-right font-headline-lg-mobile text-primary">$1.991</td>
+</tr>
+</tfoot>
+</table>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Profit Margin -->
+<div class="bg-secondary-container/30 p-stack-lg rounded-[24px] border-2 border-secondary-container">
+<label class="block font-label-md text-secondary mb-2 uppercase tracking-wider">Margen de Ganancia (%)</label>
+<div class="flex items-center gap-4">
+<input class="bg-white border-2 border-secondary/20 rounded-xl h-14 w-full px-4 text-headline-lg-mobile focus:ring-primary focus:border-primary transition-all inset-shadow-sm" type="number" value="35"/>
+<span class="text-display-lg text-secondary">%</span>
+</div>
+<p class="mt-4 text-on-surface-variant font-body-md">Ajusta el margen para recalcular el precio sugerido automáticamente.</p>
+</div>
+<!-- Suggested Price Card -->
+<div class="bg-primary text-white p-stack-lg rounded-[24px] flex flex-col justify-center items-center shadow-lg relative overflow-hidden">
+<div class="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-3xl"></div>
+<span class="font-label-md uppercase tracking-widest opacity-80 mb-2">Precio de Venta Sugerido</span>
+<span class="font-display-lg text-[48px] md:text-[64px] font-extrabold leading-none mb-2">$2.688</span>
+<p class="font-body-md opacity-90">Precio por tanda completa</p>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 py-2 bg-surface dark:bg-surface shadow-md z-50 rounded-t-xl">
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-sm text-label-sm">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-xl p-2" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-label-sm text-label-sm">Recipes</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2" href="#">
+<span class="material-symbols-outlined">add_circle</span>
+<span class="font-label-sm text-label-sm">New</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label-sm text-label-sm">Social</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant p-2" href="#">
+<span class="material-symbols-outlined">favorite</span>
+<span class="font-label-sm text-label-sm">Likes</span>
+</a>
+</nav>
+<!-- NavigationDrawer (Desktop) -->
+<aside class="hidden md:flex flex-col gap-base p-stack-md h-screen w-80 fixed left-0 top-0 z-40 bg-surface dark:bg-surface border-r border-outline-variant/20 pt-24">
+<div class="mb-stack-lg px-6">
+<h3 class="font-headline-lg text-headline-lg text-primary">SweetCost Kitchen</h3>
+</div>
+<a class="text-on-surface-variant px-6 py-3 hover:bg-surface-container-high rounded-full transition-colors flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-title-md">Dashboard</span>
+</a>
+<a class="text-primary dark:text-primary-fixed-dim font-bold bg-secondary-container dark:bg-secondary-container rounded-full px-6 py-3 flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">menu_book</span>
+<span class="font-title-md">My Recipes</span>
+</a>
+<a class="text-on-surface-variant px-6 py-3 hover:bg-surface-container-high rounded-full transition-colors flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">add_circle</span>
+<span class="font-title-md">New Recipe</span>
+</a>
+<a class="text-on-surface-variant px-6 py-3 hover:bg-surface-container-high rounded-full transition-colors flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-title-md">Community</span>
+</a>
+<a class="text-on-surface-variant px-6 py-3 hover:bg-surface-container-high rounded-full transition-colors flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">favorite</span>
+<span class="font-title-md">Favorites</span>
+</a>
+<div class="mt-auto pt-stack-lg">
+<a class="text-on-surface-variant px-6 py-3 hover:bg-surface-container-high rounded-full transition-colors flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-title-md">Settings</span>
+</a>
+<a class="text-on-surface-variant px-6 py-3 hover:bg-surface-container-high rounded-full transition-colors flex items-center gap-3" href="#">
+<span class="material-symbols-outlined">admin_panel_settings</span>
+<span class="font-title-md">Admin</span>
+</a>
+</div>
+</aside>
+<script>
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            // Show selected tab
+            document.getElementById('tab-' + tabId).classList.add('active');
+
+            // Reset all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'border-b-4', 'border-primary', 'text-primary', 'font-bold');
+                btn.classList.add('text-on-surface-variant');
+            });
+            // Highlight selected button
+            const activeBtn = document.getElementById('tab-btn-' + tabId);
+            activeBtn.classList.add('active', 'border-b-4', 'border-primary', 'text-primary', 'font-bold');
+            activeBtn.classList.remove('text-on-surface-variant');
+        }
+
+        // Micro-interactions
+        document.querySelectorAll('button, a').forEach(el => {
+            el.addEventListener('mousedown', () => {
+                el.style.transform = 'scale(0.95)';
+            });
+            el.addEventListener('mouseup', () => {
+                el.style.transform = 'scale(1)';
+            });
+            el.addEventListener('mouseleave', () => {
+                el.style.transform = 'scale(1)';
+            });
+        });
+    </script>
+</body></html>

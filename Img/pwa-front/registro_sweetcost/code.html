@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SweetCost - Crear Cuenta</title>
+<!-- Google Fonts: Nunito Sans for the brand identity -->
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols Outlined -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary-fixed": "#1d1c0a",
+                    "primary-fixed-dim": "#bcc2ff",
+                    "secondary-fixed-dim": "#cbc7ab",
+                    "on-secondary-fixed-variant": "#494832",
+                    "outline": "#767682",
+                    "inverse-primary": "#bcc2ff",
+                    "surface-container-low": "#f4f2ff",
+                    "on-primary": "#ffffff",
+                    "surface-container": "#edecff",
+                    "on-tertiary-container": "#9daaff",
+                    "on-error": "#ffffff",
+                    "on-surface": "#061157",
+                    "primary-container": "#303b8c",
+                    "secondary": "#615f48",
+                    "on-tertiary-fixed-variant": "#313f90",
+                    "on-secondary": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "on-surface-variant": "#454651",
+                    "surface": "#fbf8ff",
+                    "on-secondary-container": "#65644c",
+                    "tertiary-container": "#2d3b8c",
+                    "on-tertiary-fixed": "#000f5c",
+                    "surface-tint": "#4c57a9",
+                    "inverse-on-surface": "#f1efff",
+                    "tertiary": "#122376",
+                    "primary": "#172275",
+                    "on-error-container": "#93000a",
+                    "secondary-container": "#e4e1c3",
+                    "tertiary-fixed-dim": "#bbc3ff",
+                    "on-tertiary": "#ffffff",
+                    "on-primary-fixed-variant": "#343f90",
+                    "secondary-fixed": "#e7e3c6",
+                    "surface-dim": "#d4d7ff",
+                    "error": "#ba1a1a",
+                    "tertiary-fixed": "#dee0ff",
+                    "on-primary-container": "#a0aaff",
+                    "surface-container-highest": "#dfe0ff",
+                    "background": "#fbf8ff",
+                    "surface-variant": "#dfe0ff",
+                    "surface-container-high": "#e6e6ff",
+                    "inverse-surface": "#20296c",
+                    "outline-variant": "#c6c5d3",
+                    "surface-bright": "#fbf8ff",
+                    "surface-container-lowest": "#ffffff",
+                    "primary-fixed": "#dfe0ff",
+                    "on-primary-fixed": "#000b62",
+                    "on-background": "#061157"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "container-padding-desktop": "40px",
+                    "stack-md": "16px",
+                    "gutter": "16px",
+                    "base": "8px",
+                    "stack-lg": "32px",
+                    "stack-sm": "8px",
+                    "container-padding-mobile": "20px"
+            },
+            "fontFamily": {
+                    "headline-lg-mobile": ["Nunito Sans"],
+                    "label-md": ["Nunito Sans"],
+                    "body-lg": ["Nunito Sans"],
+                    "title-md": ["Nunito Sans"],
+                    "display-lg": ["Nunito Sans"],
+                    "headline-lg": ["Nunito Sans"],
+                    "label-sm": ["Nunito Sans"],
+                    "body-md": ["Nunito Sans"]
+            },
+            "fontSize": {
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "26px", "fontWeight": "400"}],
+                    "title-md": ["20px", {"lineHeight": "28px", "fontWeight": "700"}],
+                    "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "headline-lg": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom Soft-UI depth for inputs as per style guidance */
+        .soft-inset {
+            box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.05);
+            border: 1px solid #c6c5d3;
+        }
+        /* Background decorative element */
+        .blob-bg {
+            filter: blur(80px);
+            opacity: 0.4;
+            z-index: -1;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background min-h-screen flex flex-col font-body-md text-on-background relative overflow-x-hidden">
+<!-- Decorative Animated Background Elements -->
+<div class="absolute top-0 right-0 w-96 h-96 bg-primary-fixed-dim rounded-full blob-bg -mr-20 -mt-20"></div>
+<div class="absolute bottom-0 left-0 w-96 h-96 bg-secondary-container rounded-full blob-bg -ml-20 -mb-20"></div>
+<main class="flex-grow flex items-center justify-center px-container-padding-mobile py-stack-lg">
+<div class="w-full max-w-md bg-surface-container-lowest rounded-[32px] p-8 md:p-10 shadow-sm border border-surface-container relative">
+<!-- Logo Section -->
+<div class="flex flex-col items-center mb-8">
+<div class="w-16 h-16 bg-primary-container rounded-3xl flex items-center justify-center mb-4 shadow-sm">
+<span class="material-symbols-outlined text-on-primary-container text-4xl" data-icon="bakery_dining">bakery_dining</span>
+</div>
+<h1 class="font-display-lg text-display-lg text-primary tracking-tight">SweetCost</h1>
+</div>
+<!-- Title -->
+<div class="mb-8 text-center">
+<h2 class="font-headline-lg text-headline-lg text-on-surface mb-2">Crear cuenta</h2>
+<p class="text-on-surface-variant font-body-md">Empezá a gestionar tus costos de pastelería hoy mismo.</p>
+</div>
+<!-- Registration Form -->
+<form class="space-y-6" id="registrationForm" onsubmit="return handleRegister(event)">
+<!-- Email Field -->
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface-variant ml-1" for="email">Email</label>
+<input class="w-full h-14 px-4 rounded-2xl bg-surface-bright soft-inset focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none text-on-surface font-body-md" id="email" placeholder="ejemplo@pasteleria.com" required="" type="email"/>
+</div>
+<!-- Password Field -->
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface-variant ml-1" for="password">Contraseña</label>
+<input class="w-full h-14 px-4 rounded-2xl bg-surface-bright soft-inset focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none text-on-surface font-body-md" id="password" placeholder="••••••••" required="" type="password"/>
+</div>
+<!-- Confirm Password Field -->
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface-variant ml-1" for="confirm_password">Confirmar contraseña</label>
+<input class="w-full h-14 px-4 rounded-2xl bg-surface-bright soft-inset focus:ring-2 focus:ring-primary focus:border-transparent transition-all outline-none text-on-surface font-body-md" id="confirm_password" placeholder="••••••••" required="" type="password"/>
+</div>
+<!-- Terms Checkbox -->
+<div class="flex items-start gap-3 px-1">
+<div class="pt-1">
+<input class="w-5 h-5 rounded-md border-outline-variant text-primary focus:ring-primary cursor-pointer" id="terms" required="" type="checkbox"/>
+</div>
+<label class="text-sm text-on-surface-variant font-body-md leading-tight cursor-pointer" for="terms">
+                        Acepto <span class="text-primary font-bold hover:underline">términos y condiciones</span> y la política de privacidad.
+                    </label>
+</div>
+<!-- Submit Button -->
+<button class="w-full h-14 bg-primary text-on-primary font-title-md text-title-md rounded-full shadow-lg hover:shadow-xl active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-4" type="submit">
+                    Registrarse
+                    <span class="material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</form>
+<!-- Success Message (Initially Hidden) -->
+<div class="hidden absolute inset-0 bg-surface-container-lowest rounded-[32px] p-8 md:p-10 flex flex-col items-center justify-center text-center z-20" id="successMessage">
+<div class="w-20 h-20 bg-secondary-container text-on-secondary-container rounded-full flex items-center justify-center mb-6">
+<span class="material-symbols-outlined text-5xl" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<h3 class="font-headline-lg text-headline-lg text-primary mb-4">¡Listo!</h3>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-8">
+                    Cuenta creada correctamente. Revisá tu email si corresponde.
+                </p>
+<button class="px-8 h-12 bg-surface-container-high text-primary font-label-md text-label-md rounded-full hover:bg-surface-variant transition-colors" onclick="resetForm()">
+                    Volver al inicio
+                </button>
+</div>
+<!-- Footer Link -->
+<div class="mt-8 pt-6 border-t border-surface-container flex justify-center">
+<p class="text-on-surface-variant font-body-md">
+                    ¿Ya tenés cuenta? 
+                    <a class="text-primary font-bold hover:underline ml-1" href="#">Iniciar sesión</a>
+</p>
+</div>
+</div>
+</main>
+<!-- Visual Polish: Floating Ingredients (Asymmetric Decor) -->
+<div class="hidden lg:block absolute left-20 top-1/4 animate-bounce" style="animation-duration: 4s;">
+<div class="bg-white p-4 rounded-3xl shadow-sm border border-surface-container-high rotate-12">
+<span class="material-symbols-outlined text-4xl text-secondary-fixed-dim" data-icon="egg_alt">egg_alt</span>
+</div>
+</div>
+<div class="hidden lg:block absolute right-32 bottom-1/4 animate-bounce" style="animation-duration: 5s;">
+<div class="bg-white p-4 rounded-3xl shadow-sm border border-surface-container-high -rotate-12">
+<span class="material-symbols-outlined text-4xl text-on-tertiary-container" data-icon="cake">cake</span>
+</div>
+</div>
+<!-- Background Animation Placeholder Integration -->
+<div class="fixed inset-0 -z-20 overflow-hidden pointer-events-none">
+
+</div>
+<script>
+        function handleRegister(event) {
+            event.preventDefault();
+            const pass = document.getElementById('password').value;
+            const confirm = document.getElementById('confirm_password').value;
+
+            if (pass !== confirm) {
+                alert('Las contraseñas no coinciden');
+                return false;
+            }
+
+            // Simulate form submission
+            const btn = event.submitter;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin" data-icon="refresh">refresh</span> Registrando...';
+
+            setTimeout(() => {
+                document.getElementById('successMessage').classList.remove('hidden');
+                document.getElementById('successMessage').classList.add('flex', 'animate-in', 'fade-in', 'zoom-in', 'duration-300');
+            }, 1200);
+
+            return false;
+        }
+
+        function resetForm() {
+            document.getElementById('successMessage').classList.add('hidden');
+            document.getElementById('successMessage').classList.remove('flex');
+            document.getElementById('registrationForm').reset();
+            const btn = document.querySelector('button[type="submit"]');
+            btn.disabled = false;
+            btn.innerHTML = 'Registrarse <span class="material-symbols-outlined" data-icon="arrow_forward">arrow_forward</span>';
+        }
+    </script>
+</body></html>

@@ -1,0 +1,122 @@
+[
+  {
+    "id": 1,
+    "title": "Ciabatta Italiana",
+    "ingredients": "500g harina, 325ml agua, 10g sal, 3g levadura fresca, 5ml aceite de oliva",
+    "instructions": "1. Mezclar harina, agua y levadura. Dejar reposar 30 min. 2. Añadir sal y aceite. Amasar 10 min. 3. Dejar fermentar 2 horas. 4. Hornear a 220°C por 25 min.",
+    "cost": 2.50,
+    "marginPercentage": 150,
+    "sellingPrice": 6.25,
+    "servings": 2,
+    "prepTime": 190,
+    "owner": "demo@example.com"
+  },
+  {
+    "id": 2,
+    "title": "Brownie de Chocolate",
+    "ingredients": "200g chocolate 70%, 150g mantequilla, 3 huevos, 100g azúcar, 80g harina, 5g vainilla, 2g sal",
+    "instructions": "1. Derretir chocolate y mantequilla. 2. Batir huevos con azúcar. 3. Mezclar ambas. 4. Incorporar harina y sal. 5. Hornear a 180°C por 30 min.",
+    "cost": 3.75,
+    "marginPercentage": 120,
+    "sellingPrice": 8.25,
+    "servings": 12,
+    "prepTime": 45,
+    "owner": "demo@example.com"
+  },
+  {
+    "id": 3,
+    "title": "Croissants Mantequilla",
+    "ingredients": "500g harina, 250g mantequilla, 150ml leche, 60g azúcar, 10g sal, 5g levadura, 2 huevos",
+    "instructions": "1. Preparar masa base. 2. Laminado con mantequilla (4 dobleces). 3. Cortar triángulos. 4. Dar forma. 5. Fermentar 2h. 6. Hornear 200°C 18 min.",
+    "cost": 4.20,
+    "marginPercentage": 110,
+    "sellingPrice": 8.82,
+    "servings": 8,
+    "prepTime": 120,
+    "owner": "demo@example.com"
+  },
+  {
+    "id": 4,
+    "title": "Tarta de Fresa",
+    "ingredients": "300g masa para tartas, 500ml crema pastelera, 600g fresas, 50g mermelada de fresa, 30g azúcar",
+    "instructions": "1. Hornear masa a 180°C por 25 min. 2. Enfriar y rellenar con crema. 3. Distribuir fresas. 4. Glasear con mermelada.",
+    "cost": 6.50,
+    "marginPercentage": 100,
+    "sellingPrice": 13.00,
+    "servings": 8,
+    "prepTime": 60,
+    "owner": "demo@example.com"
+  },
+  {
+    "id": 5,
+    "title": "Pan de Masa Madre",
+    "ingredients": "500g harina integral, 350ml agua, 100g starter, 10g sal, 5ml aceite",
+    "instructions": "1. Mezclar starter, harina y agua. Reposar 30 min. 2. Añadir sal y aceite. 3. Fermentar bulk 4h. 4. Pre-formar y fermentar en heladera 12h. 5. Hornear 240°C 35 min.",
+    "cost": 1.80,
+    "marginPercentage": 160,
+    "sellingPrice": 4.68,
+    "servings": 1,
+    "prepTime": 860,
+    "owner": "demo@example.com"
+  },
+  {
+    "id": 6,
+    "title": "Macarons de Pistache",
+    "ingredients": "150g almendra molida, 150g azúcar lustre, 100g pistache, 3 claras, 50g azúcar blanco, 2ml extracto pistache",
+    "instructions": "1. Moler pistaches con almendra. 2. Batir claras a nieve. 3. Meringue con azúcar. 4. Incorporar almendra y pistache. 5. Piping. 6. Hornear 160°C 18 min.",
+    "cost": 5.20,
+    "marginPercentage": 140,
+    "sellingPrice": 12.48,
+    "servings": 24,
+    "prepTime": 75,
+    "owner": "demo@example.com"
+  },
+  {
+    "id": 7,
+    "title": "Cheesecake New York",
+    "ingredients": "300g galletas digestivas, 150g mantequilla derretida, 800g queso crema, 150g azúcar, 4 huevos, 200ml crema agria, 10ml vainilla, 30g harina",
+    "instructions": "1. Base: mezclar galletas y mantequilla, presionar. 2. Batir queso con azúcar. 3. Agregar huevos uno a uno. 4. Incorporar crema agria y vainilla. 5. Hornear 160°C 50 min. 6. Enfriar lentamente.",
+    "cost": 8.00,
+    "marginPercentage": 95,
+    "sellingPrice": 15.60,
+    "servings": 12,
+    "prepTime": 90,
+    "owner": "demo@example.com"
+  },
+  {
+    "id": 8,
+    "title": "Donuts Glaseados",
+    "ingredients": "300g harina, 50g azúcar, 100ml leche tibia, 30g mantequilla, 2g levadura, 1 huevo, 2g sal, 150g azúcar para glasé, 50ml leche para glasé",
+    "instructions": "1. Mezclar ingredientes secos. 2. Agregar líquidos. Amasar 5 min. 3. Fermentar 1h. 4. Estirar y cortar. 5. Freír 170°C. 6. Glasear con azúcar y leche.",
+    "cost": 2.10,
+    "marginPercentage": 180,
+    "sellingPrice": 5.88,
+    "servings": 12,
+    "prepTime": 90,
+    "owner": "demo@example.com"
+  },
+  {
+    "id": 9,
+    "title": "Lemon Curd Tart",
+    "ingredients": "250g masa, 4 limones, 150g azúcar, 150g mantequilla, 4 huevos, 30g almidón",
+    "instructions": "1. Hornear masa 200°C 20 min. 2. Preparar curd: mezclar zumo, azúcar, huevos. Cocinar a baño maría. 3. Rellenar. 4. Hornear 180°C 15 min.",
+    "cost": 4.50,
+    "marginPercentage": 115,
+    "sellingPrice": 9.68,
+    "servings": 8,
+    "prepTime": 75,
+    "owner": "demo@example.com"
+  },
+  {
+    "id": 10,
+    "title": "Choux Profiteroles",
+    "ingredients": "250ml agua, 100g mantequilla, 150g harina, 4 huevos, 2g sal, 500ml crema pastelera, 200g chocolate, 50g mantequilla para ganache",
+    "instructions": "1. Hacer pasta choux: hervir agua, mantequilla, sal. Incorporar harina. Agregar huevos. 2. Piping. 3. Hornear 200°C 30 min. 4. Rellenar con crema. 5. Cubrir con ganache.",
+    "cost": 5.80,
+    "marginPercentage": 105,
+    "sellingPrice": 11.89,
+    "servings": 20,
+    "prepTime": 80,
+    "owner": "demo@example.com"
+  }
+]

@@ -1,0 +1,409 @@
+<!DOCTYPE html><html class="light" lang="es" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>SweetCost - Gestión Inteligente para Pastelería</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-secondary-fixed": "#1d1c0a",
+                    "primary-fixed-dim": "#bcc2ff",
+                    "secondary-fixed-dim": "#cbc7ab",
+                    "on-secondary-fixed-variant": "#494832",
+                    "outline": "#767682",
+                    "inverse-primary": "#bcc2ff",
+                    "surface-container-low": "#f4f2ff",
+                    "on-primary": "#ffffff",
+                    "surface-container": "#edecff",
+                    "on-tertiary-container": "#9daaff",
+                    "on-error": "#ffffff",
+                    "on-surface": "#061157",
+                    "primary-container": "#303b8c",
+                    "secondary": "#615f48",
+                    "on-tertiary-fixed-variant": "#313f90",
+                    "on-secondary": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "on-surface-variant": "#454651",
+                    "surface": "#fbf8ff",
+                    "on-secondary-container": "#65644c",
+                    "tertiary-container": "#2d3b8c",
+                    "on-tertiary-fixed": "#000f5c",
+                    "surface-tint": "#4c57a9",
+                    "inverse-on-surface": "#f1efff",
+                    "tertiary": "#122376",
+                    "primary": "#172275",
+                    "on-error-container": "#93000a",
+                    "secondary-container": "#e4e1c3",
+                    "tertiary-fixed-dim": "#bbc3ff",
+                    "on-tertiary": "#ffffff",
+                    "on-primary-fixed-variant": "#343f90",
+                    "secondary-fixed": "#e7e3c6",
+                    "surface-dim": "#d4d7ff",
+                    "error": "#ba1a1a",
+                    "tertiary-fixed": "#dee0ff",
+                    "on-primary-container": "#a0aaff",
+                    "surface-container-highest": "#dfe0ff",
+                    "background": "#fbf8ff",
+                    "surface-container-high": "#e6e6ff",
+                    "inverse-surface": "#20296c",
+                    "outline-variant": "#c6c5d3",
+                    "surface-bright": "#fbf8ff",
+                    "surface-container-lowest": "#ffffff",
+                    "primary-fixed": "#dfe0ff",
+                    "on-primary-fixed": "#000b62",
+                    "on-background": "#061157",
+                    "brand-cream": "#FFFBEA",
+                    "brand-cream-dark": "#F1EDCF"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "2xl": "1.5rem",
+                    "3xl": "2.5rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "container-padding-desktop": "40px",
+                    "stack-md": "16px",
+                    "gutter": "16px",
+                    "base": "8px",
+                    "stack-lg": "32px",
+                    "stack-sm": "8px",
+                    "container-padding-mobile": "20px"
+            },
+            "fontFamily": {
+                    "headline-lg-mobile": ["Nunito Sans"],
+                    "label-md": ["Nunito Sans"],
+                    "body-lg": ["Nunito Sans"],
+                    "title-md": ["Nunito Sans"],
+                    "display-lg": ["Nunito Sans"],
+                    "headline-lg": ["Nunito Sans"],
+                    "label-sm": ["Nunito Sans"],
+                    "body-md": ["Nunito Sans"]
+            },
+            "fontSize": {
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "26px", "fontWeight": "400"}],
+                    "title-md": ["20px", {"lineHeight": "28px", "fontWeight": "700"}],
+                    "display-lg": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "headline-lg": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #FFFBEA; /* Forced brand background */
+            color: #061157;
+            overflow-x: hidden;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .soft-inset {
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.05);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md">
+<!-- TopAppBar Navigation Shell -->
+<header class="docked full-width top-0 sticky z-50 bg-brand-cream/80 backdrop-blur-md flex items-center w-full px-container-padding-mobile md:px-container-padding-desktop h-20 justify-center gap-12">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="bakery_dining">bakery_dining</span>
+<span class="font-display-lg text-headline-lg text-primary">SweetCost</span>
+</div>
+<nav class="hidden md:flex gap-stack-lg items-center">
+<a class="text-on-surface-variant font-label-md hover:text-primary transition-colors" href="#">Funciones</a>
+<a class="text-on-surface-variant font-label-md hover:text-primary transition-colors" href="#">Precios</a>
+<a class="text-on-surface-variant font-label-md hover:text-primary transition-colors" href="#">Comunidad</a>
+</nav>
+<div class="flex items-center gap-4">
+
+
+</div>
+</header>
+<main>
+<!-- Hero Section -->
+<section class="relative px-container-padding-mobile md:px-container-padding-desktop pt-16 pb-24 md:pt-24 md:pb-32 overflow-hidden">
+<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+<div class="space-y-8 z-10">
+<h1 class="font-display-lg text-display-lg text-primary max-w-xl">
+                        Calculá el costo real de tus recetas de pastelería
+                    </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-lg">
+                        Organizá tu recetario, calculá precios de venta y compartí tus recetas con la comunidad sin exponer tus costos. La precisión técnica que tu cocina necesita con la calidez que amás.
+                    </p>
+<div class="flex flex-col sm:flex-row gap-4 pt-4">
+<button class="bg-primary text-on-primary font-label-md h-14 px-10 rounded-3xl shadow-lg hover:translate-y-[-2px] transition-all active:scale-95">
+                            Crear cuenta gratis
+                        </button>
+<button class="border-2 border-primary text-primary font-label-md h-14 px-10 rounded-3xl hover:bg-primary/5 transition-all active:scale-95">
+                            Ver cómo funciona
+                        </button>
+</div>
+<div class="flex items-center gap-4 pt-6 text-on-secondary-fixed-variant">
+<div class="flex -space-x-3">
+<div class="w-10 h-10 rounded-full border-2 border-brand-cream bg-secondary-container flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A soft-lit, high-quality portrait of a professional female pastry chef wearing a white toque and a smiling expression, set against a warm, minimalist cream background. The lighting is diffused and professional, matching the pastel aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXPa5sLxTUOcz34J88gNUDIKdYP6nQT4BHZ5Nrzv6tJEcv_YrdgSWOq9NbjmJ8yJ3xMwLJjPTpPhPKoJbudVVYvLf7jBvomgMbVYWtxEBgTHeqjBbGNPI7yNkogbqvLYdw4_Wf8IyFxEsSLVWnRXtoFLViV87g1qDRS9M3PyVGj6_DK1YzNiYolYzjt8llz1i3zCk3v_-YBtl-3fDL8njFGqd6N_2zOXO3xbK_9wtriKEIcJZj9ySBCQ">
+</div>
+<div class="w-10 h-10 rounded-full border-2 border-brand-cream bg-secondary-container flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Close up portrait of a young male baker in a professional kitchen setting. He is wearing a clean apron and has a warm, inviting smile. The scene uses a soft-focus background with light cream and primary blue accents, consistent with a professional culinary SaaS UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLDll6bc8iStKO8B_QM0p8dWrxKJS27ZOYNh1JKWsIg8ErbTll4iIqYOQUm88-owvEj43_iTwhtQlIZ9wgF2M3R2BDONuv0mlVqmIT3Y5fGZBap5GCZPdp5kdn4TLtIxehW8KvFY4XD0PJkpU53LOrBhybkDNbdiSaJWRoRZSr9oD-Q-N9Lt6HXq1bbxSby4lXSgR_u9g_DUB06CMWb4CeLoX-XL6J3Im9qz6yuvb3LGG_eptYCuM1Ig">
+</div>
+<div class="w-10 h-10 rounded-full border-2 border-brand-cream bg-secondary-container flex items-center justify-center overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Portrait of a smiling creative pastry artisan in a bright, modern studio. The lighting is airy and high-key, emphasizing a friendly and collaborative atmosphere. The color palette features warm ivory and navy blue highlights, reflecting a professional yet playful brand identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0cOgiUAxCdInGeeh2MERR8t-Sx4DeFktLFY1wpwjYpvyJfCfxkNpNrwDFfm15JE746PmEMaxEBPF8ghQ64nM_H69mmO-IUlaZomUKwjdjwaHT7bdw5zbEYEmAdbg_VzacUi5wGVQxA_a6Y8n8wiNIUv6hj51qP0agY6ziSFs_30Ks67ELdhzKRfwxRu9DIMaqooDaY49ev-DfcLzp2iueoY85hd1yqzcpqBpBk2YGCIljMbakz8VCkg">
+</div>
+</div>
+<p class="font-label-sm">+2,000 pasteleros ya están optimizando sus costos</p>
+</div>
+</div>
+<!-- Hero Illustration -->
+<div class="relative flex justify-center lg:justify-end">
+<div class="relative w-full max-w-lg aspect-square bg-brand-cream-dark/30 rounded-3xl flex items-center justify-center p-8 overflow-hidden">
+<!-- Background Blobs -->
+<div class="absolute top-[-10%] right-[-10%] w-64 h-64 bg-primary/5 rounded-full blur-3xl"></div>
+<div class="absolute bottom-[-10%] left-[-10%] w-48 h-48 bg-secondary-container/20 rounded-full blur-2xl"></div>
+<div class="z-10 w-full h-full flex flex-col items-center justify-center">
+<img class="w-full h-full object-contain drop-shadow-xl" data-alt="A whimsical, cute 3D-style illustration of a vintage stand mixer in pastel blue and cream colors. Inside the mixing bowl, a small, fluffy white cat with a tiny chef's hat is sitting comfortably among soft clouds of flour. The style is soft-UI, minimalist, and charming, with organic rounded shapes and warm lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4bwBb-WfB4MDFspwnOv3_Z4MsC5itS3JWZ4V25wpjLb9xShKxEYH7N1ayFAk6Wy0DILR9tehkU3xPX7x1GUfbh1uJ9mQINVcIWvMgFq_psoEAnGgu-qJG3qsUPIm6AOuS6MU9lNcYIXoV5LtayZ2cXHDi4GnZmdiGE1f3EvY_nMPbjmW_hOVyOLH8534IZm0lpramEemnuSAyNo_GyvKFlUDfIJRLDQFbGlAndNlualTXBFFds3l1Ow">
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Benefits Section - Bento Style -->
+<section class="bg-surface-container-low py-24 px-container-padding-mobile md:px-container-padding-desktop">
+<div class="max-w-7xl mx-auto">
+<div class="text-center mb-16 space-y-4">
+<h2 class="font-headline-lg text-headline-lg text-primary">Herramientas diseñadas para tu cocina</h2>
+<p class="font-body-md text-on-surface-variant max-w-2xl mx-auto">Todo lo que necesitás para que tu negocio sea rentable sin perder la magia de la creación.</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<!-- Primary Benefit -->
+<div class="md:col-span-2 bg-white p-10 rounded-3xl border border-brand-cream-dark/50 card-hover flex flex-col justify-between">
+<div class="space-y-4">
+<div class="w-16 h-16 bg-primary-container rounded-2xl flex items-center justify-center text-on-primary-container">
+<span class="material-symbols-outlined text-4xl" data-icon="calculate">calculate</span>
+</div>
+<h3 class="font-title-md text-title-md text-primary">Cálculo Preciso de Costos</h3>
+<p class="text-on-surface-variant font-body-md">Ingresá tus ingredientes una sola vez. SweetCost actualiza automáticamente el costo de todas tus recetas cuando los precios cambian.</p>
+</div>
+<div class="mt-8 pt-8 border-t border-brand-cream-dark flex items-center gap-4">
+<span class="material-symbols-outlined text-primary" data-icon="trending_up">trending_up</span>
+<span class="font-label-sm text-primary">Aumentá tu rentabilidad hasta un 25%</span>
+</div>
+</div>
+<!-- Margin -->
+<div class="bg-secondary-container/30 p-10 rounded-3xl card-hover space-y-4">
+<div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-primary shadow-sm">
+<span class="material-symbols-outlined text-3xl" data-icon="payments">payments</span>
+</div>
+<h3 class="font-title-md text-title-md text-primary">Margen de Ganancia</h3>
+<p class="text-on-surface-variant font-body-md">Definí tu margen deseado y obtené el precio de venta sugerido al instante, contemplando mermas y packaging.</p>
+</div>
+<!-- Upload -->
+<div class="bg-brand-cream p-10 rounded-3xl border border-brand-cream-dark card-hover space-y-4">
+<div class="w-14 h-14 bg-primary text-on-primary rounded-2xl flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-3xl" data-icon="upload_file">upload_file</span>
+</div>
+<h3 class="font-title-md text-title-md text-primary">Carga Masiva</h3>
+<p class="text-on-surface-variant font-body-md">Subí tus recetas en PDF o fotos de tus anotaciones manuales. Nuestra IA las organiza por vos.</p>
+</div>
+<!-- Sharing -->
+<div class="md:col-span-2 bg-white p-10 rounded-3xl border border-brand-cream-dark/50 card-hover flex flex-col md:flex-row gap-8 items-center">
+<div class="flex-1 space-y-4">
+<div class="w-14 h-14 bg-surface-container-high rounded-2xl flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-3xl" data-icon="share">share</span>
+</div>
+<h3 class="font-title-md text-title-md text-primary">Comunidad Colaborativa</h3>
+<p class="text-on-surface-variant font-body-md">Compartí tus recetas con otros pasteleros. Ellos verán los ingredientes y pasos, pero tus costos y márgenes son 100% privados.</p>
+</div>
+<div class="w-full md:w-1/3 bg-brand-cream p-4 rounded-2xl soft-inset flex flex-col gap-2">
+<div class="h-2 bg-primary/20 w-3/4 rounded-full"></div>
+<div class="h-2 bg-primary/10 w-1/2 rounded-full"></div>
+<div class="h-12 bg-primary text-on-primary flex items-center justify-center rounded-xl font-label-sm mt-2">Link Compartido</div>
+</div>
+</div>
+<!-- Offline -->
+<div class="bg-inverse-surface text-on-surface p-10 rounded-3xl card-hover space-y-4 relative overflow-hidden group">
+<div class="absolute -right-4 -top-4 opacity-10 group-hover:rotate-12 transition-transform">
+<span class="material-symbols-outlined text-9xl" data-icon="wifi_off">wifi_off</span>
+</div>
+<div class="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center text-white backdrop-blur-sm">
+<span class="material-symbols-outlined text-3xl" data-icon="offline_pin">offline_pin</span>
+</div>
+<h3 class="font-title-md text-title-md text-white">Acceso Offline</h3>
+<p class="text-white/80 font-body-md">¿Sin Wi-Fi en la cocina? No hay problema. Seguí consultando tus recetas y cargando ingredientes sin conexión.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Steps Section -->
+<section class="py-24 px-container-padding-mobile md:px-container-padding-desktop">
+<div class="max-w-7xl mx-auto">
+<div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-4">
+<div class="space-y-4">
+<span class="text-primary font-label-md uppercase tracking-widest">El proceso</span>
+<h2 class="font-headline-lg text-headline-lg text-primary">De la idea al mostrador en 4 pasos</h2>
+</div>
+<button class="font-label-md text-primary flex items-center gap-2 group">
+                        Ver tutorial completo <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 relative">
+<!-- Step 1 -->
+<div class="relative space-y-6">
+<div class="w-12 h-12 bg-primary text-on-primary rounded-full flex items-center justify-center font-bold text-xl">1</div>
+<h4 class="font-title-md text-title-md text-primary">Cargá</h4>
+<p class="text-on-surface-variant font-body-md">Subí tus ingredientes base y el costo de cada uno (harina, huevos, manteca).</p>
+<div class="hidden lg:block absolute top-6 left-12 w-full border-t-2 border-dashed border-primary/20"></div>
+</div>
+<!-- Step 2 -->
+<div class="relative space-y-6">
+<div class="w-12 h-12 bg-primary text-on-primary rounded-full flex items-center justify-center font-bold text-xl">2</div>
+<h4 class="font-title-md text-title-md text-primary">Asigná Precio</h4>
+<p class="text-on-surface-variant font-body-md">Armá tu receta. El sistema calcula automáticamente el costo por porción o kilo.</p>
+<div class="hidden lg:block absolute top-6 left-12 w-full border-t-2 border-dashed border-primary/20"></div>
+</div>
+<!-- Step 3 -->
+<div class="relative space-y-6">
+<div class="w-12 h-12 bg-primary text-on-primary rounded-full flex items-center justify-center font-bold text-xl">3</div>
+<h4 class="font-title-md text-title-md text-primary">Sugerencia</h4>
+<p class="text-on-surface-variant font-body-md">SweetCost te propone un precio de venta basado en tus márgenes y gastos fijos.</p>
+<div class="hidden lg:block absolute top-6 left-12 w-full border-t-2 border-dashed border-primary/20"></div>
+</div>
+<!-- Step 4 -->
+<div class="relative space-y-6">
+<div class="w-12 h-12 bg-primary text-on-primary rounded-full flex items-center justify-center font-bold text-xl">4</div>
+<h4 class="font-title-md text-title-md text-primary">Compartí</h4>
+<p class="text-on-surface-variant font-body-md">Publicá tu creación en la comunidad o enviala por WhatsApp a tus clientes.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- CTA Section -->
+<section class="px-container-padding-mobile md:px-container-padding-desktop pb-24">
+<div class="max-w-5xl mx-auto bg-primary-container text-on-primary-container p-12 md:p-20 rounded-[3rem] text-center space-y-8 relative overflow-hidden">
+<div class="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+<div class="absolute bottom-0 left-0 w-48 h-48 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2"></div>
+<h2 class="font-display-lg text-display-lg text-white">¿Lista para profesionalizar tu cocina?</h2>
+<p class="font-body-lg text-on-primary-container/80 max-w-2xl mx-auto">Unite a miles de pasteleros que ya dejaron atrás las hojas de cálculo confusas y empezaron a ganar lo que realmente valen.</p>
+<div class="pt-6">
+<button class="bg-white text-primary font-label-md h-16 px-12 rounded-3xl shadow-xl hover:bg-brand-cream transition-all active:scale-95 text-lg">
+                        Empezar gratis ahora
+                    </button>
+<p class="mt-4 text-on-primary-container/60 font-label-sm">No requiere tarjeta de crédito • 14 días de prueba Pro gratis</p>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-white py-16 px-container-padding-mobile md:px-container-padding-desktop border-t border-brand-cream-dark">
+<div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-12">
+<div class="col-span-1 md:col-span-1 space-y-6">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-3xl" data-icon="bakery_dining">bakery_dining</span>
+<span class="font-display-lg text-headline-lg text-primary">SweetCost</span>
+</div>
+<p class="text-on-surface-variant font-body-md">La plataforma definitiva para la gestión de costos en pastelería artesanal y profesional.</p>
+<div class="flex gap-4">
+<a class="w-10 h-10 bg-brand-cream rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all" href="#"><span class="material-symbols-outlined" data-icon="public">public</span></a>
+<a class="w-10 h-10 bg-brand-cream rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all" href="#"><span class="material-symbols-outlined" data-icon="thumb_up">thumb_up</span></a>
+<a class="w-10 h-10 bg-brand-cream rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all" href="#"><span class="material-symbols-outlined" data-icon="alternate_email">alternate_email</span></a>
+</div>
+</div>
+<div>
+<h5 class="font-title-md text-primary mb-6">Producto</h5>
+<ul class="space-y-4 font-body-md text-on-surface-variant">
+<li class=""><a class="hover:text-primary transition-colors" href="#">Funciones</a></li>
+<li class=""><a class="hover:text-primary transition-colors" href="#">Calculadora de Márgenes</a></li>
+<li class=""><a class="hover:text-primary transition-colors" href="#">API para Insumos</a></li>
+<li class=""><a class="hover:text-primary transition-colors" href="#">App Mobile</a></li>
+</ul>
+</div>
+<div>
+<h5 class="font-title-md text-primary mb-6">Comunidad</h5>
+<ul class="space-y-4 font-body-md text-on-surface-variant">
+<li class=""><a class="hover:text-primary transition-colors" href="#">Recetario Público</a></li>
+<li class=""><a class="hover:text-primary transition-colors" href="#">Foro de Pasteleros</a></li>
+<li class=""><a class="hover:text-primary transition-colors" href="#">Webinars Gratuitos</a></li>
+</ul>
+</div>
+<div>
+<h5 class="font-title-md text-primary mb-6">Legal</h5>
+<ul class="space-y-4 font-body-md text-on-surface-variant">
+<li class=""><a class="hover:text-primary transition-colors" href="#">Privacidad</a></li>
+<li class=""><a class="hover:text-primary transition-colors" href="#">Términos de Uso</a></li>
+<li class=""><a class="hover:text-primary transition-colors" href="#">Seguridad de Datos</a></li>
+</ul>
+</div>
+</div>
+<div class="max-w-7xl mx-auto mt-16 pt-8 border-t border-brand-cream-dark text-center text-on-surface-variant/60 font-label-sm">
+            © 2024 SweetCost Kitchen Solutions. Hecho con amor y mucha harina.
+        </div>
+</footer>
+<!-- BottomNavBar (Mobile only) -->
+<div class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-4 py-2 bg-white/90 backdrop-blur-md z-50 border-t border-brand-cream-dark rounded-t-2xl shadow-lg">
+<div class="flex flex-col items-center justify-center text-primary p-2 bg-brand-cream rounded-xl">
+<span class="material-symbols-outlined" data-icon="home" style="font-variation-settings: &quot;FILL&quot; 1;">home</span>
+<span class="font-label-sm">Inicio</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant p-2">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+<span class="font-label-sm">Explorar</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant p-2">
+<span class="material-symbols-outlined" data-icon="calculate">calculate</span>
+<span class="font-label-sm">Costos</span>
+</div>
+<div class="flex flex-col items-center justify-center text-on-surface-variant p-2">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-label-sm">Perfil</span>
+</div>
+</div>
+<script>
+        // Smooth scroll for nav links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Simple scroll header effect
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            if (window.scrollY > 20) {
+                header.classList.add('shadow-md');
+                header.classList.remove('bg-brand-cream/80');
+                header.classList.add('bg-white/95');
+            } else {
+                header.classList.remove('shadow-md');
+                header.classList.add('bg-brand-cream/80');
+                header.classList.remove('bg-white/95');
+            }
+        });
+    </script>
+
+
+</body></html>

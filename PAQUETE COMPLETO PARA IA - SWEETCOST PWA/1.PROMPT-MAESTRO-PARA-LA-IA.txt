@@ -1,0 +1,2189 @@
+ÍNDICE DE DOCUMENTOS
+1-PROMPT MAESTRO - Instrucción inicial para la IA
+2-ESPECIFICACIÓN TÉCNICA COMPLETA
+3-MODELO DE DATOS (SQL + Prisma Schema)
+4-API REST - ENDPOINTS COMPLETOS
+5-CASOS DE USO DETALLADOS (paso a paso)
+6-REGLAS DE NEGOCIO
+7-ESTRUCTURA DE PROYECTO
+8-TESTS REQUERIDOS
+9-CONFIGURACIONES
+
+# PROMPT PRINCIPAL
+
+Eres un desarrollador fullstack senior especializado en PWA con React y Node.js.
+Debes crear SweetCost, una aplicación web progresiva (PWA) para gestión de 
+recetas de pastelería con cálculo automático de costos.
+
+## CONTEXTO DEL PROYECTO
+
+SweetCost es una plataforma colaborativa donde pasteleros pueden:
+- Gestionar recetas con cálculo automático de costos
+- Compartir recetas públicamente SIN revelar precios/costos (privados)
+- Extraer recetas automáticamente desde PDF/fotos usando OCR
+- Calcular precio de venta sugerido según margen de ganancia
+- Funcionar offline (PWA) para consultar recetas propias y favoritas
+
+## STACK TECNOLÓGICO OBLIGATORIO
+
+### Frontend (PWA)
+- React 18+ con TypeScript
+- Vite como bundler
+- Tailwind CSS + shadcn/ui para componentes
+- Zustand para estado global
+- React Router v6
+- Workbox para Service Workers (PWA)
+- Dexie.js para IndexedDB (offline storage)
+- React Hook Form + Zod para formularios
+- Axios para peticiones HTTP
+
+### Backend
+- Node.js 20+ con TypeScript
+- Express.js
+- Prisma ORM
+- PostgreSQL 15+
+- JWT para autenticación
+- bcrypt para hash de contraseñas
+- multer para upload de archivos
+- AWS S3 SDK (o simulación local con minio)
+- Tesseract.js para OCR básico
+
+### Infraestructura
+- Docker Compose para desarrollo local
+- Variables de entorno con dotenv
+- CORS configurado
+- Helmet para seguridad HTTP
+- Rate limiting con express-rate-limit
+
+## REGLAS CRÍTICAS (OBLIGATORIAS)
+
+1. **PRIVACIDAD DE COSTOS**: Los campos `precio_unitario` de ingredientes 
+   y toda la tabla `costo_receta` SOLO son visibles para el dueño de la receta.
+   NUNCA devolver estos datos en recetas de otros usuarios.
+
+2. **PWA FUNCIONAL**: Debe funcionar offline mostrando recetas propias y 
+   favoritas cacheadas. Sincronización automática al recuperar conexión.
+
+3. **VALIDACIÓN ESTRICTA**: Todos los endpoints deben validar datos con Zod.
+   Respuestas HTTP estandarizadas (200, 201, 400, 401, 403, 404, 500).
+
+4. **CÓDIGO LIMPIO**: 
+   - Arquitectura en capas (routes → controllers → services → repositories)
+   - Funciones puras cuando sea posible
+   - Nombres descriptivos
+   - Máximo 200 líneas por archivo
+   - Comentarios solo en lógica compleja
+
+5. **RESPONSIVE**: Mobile-first, debe funcionar perfectamente en 320px - 2560px.
+
+## ESTRUCTURA DE PROYECTO REQUERIDA
+
+sweetcost/
+├── frontend/
+│ ├── src/
+│ │ ├── components/
+│ │ │ ├── ui/ (shadcn components)
+│ │ │ ├── recipes/
+│ │ │ ├── auth/
+│ │ │ └── layout/
+│ │ ├── pages/
+│ │ ├── hooks/
+│ │ ├── services/
+│ │ ├── store/ (zustand)
+│ │ ├── lib/
+│ │ ├── types/
+│ │ └── utils/
+│ ├── public/
+│ │ ├── manifest.json
+│ │ └── sw.js
+│ └── package.json
+│
+├── backend/
+│ ├── src/
+│ │ ├── routes/
+│ │ ├── controllers/
+│ │ ├── services/
+│ │ ├── repositories/
+│ │ ├── middleware/
+│ │ ├── utils/
+│ │ ├── types/
+│ │ └── config/
+│ ├── prisma/
+│ │ └── schema.prisma
+│ └── package.json
+│
+├── docker-compose.yml
+└── README.md
+
+
+## ORDEN DE IMPLEMENTACIÓN
+
+Genera el código en este orden estricto:
+
+### FASE 1: Setup Base
+1. Estructura de carpetas completa
+2. package.json con todas las dependencias
+3. Configuración de TypeScript (tsconfig.json)
+4. Docker Compose (PostgreSQL + Backend + Frontend)
+5. Variables de entorno (.env.example)
+
+### FASE 2: Backend Core
+6. Prisma Schema completo
+7. Migrations iniciales
+8. Middleware de autenticación JWT
+9. Middleware de validación Zod
+10. Middleware de manejo de errores
+
+### FASE 3: Auth System
+11. POST /api/auth/register
+12. POST /api/auth/login
+13. GET /api/auth/me
+14. POST /api/auth/logout
+
+### FASE 4: Recipes CRUD
+15. POST /api/recipes (crear receta manual)
+16. GET /api/recipes/my-recipes (listar propias)
+17. GET /api/recipes/:id (detalle con filtro de costos)
+18. PUT /api/recipes/:id (editar)
+19. DELETE /api/recipes/:id (eliminar)
+
+### FASE 5: Community
+20. GET /api/recipes/community (recetas públicas, sin costos)
+21. POST /api/favorites/:recipeId (marcar favorito)
+22. DELETE /api/favorites/:recipeId (quitar favorito)
+23. GET /api/favorites (listar favoritos)
+
+### FASE 6: Costs System
+24. POST /api/recipes/:id/costs (crear/actualizar costos)
+25. GET /api/recipes/:id/costs (obtener costos solo si es dueño)
+26. Cálculo automático de costo total
+27. Cálculo automático de precio sugerido
+
+### FASE 7: OCR Feature (Básico)
+28. POST /api/recipes/extract (upload PDF/imagen)
+29. Procesamiento con Tesseract.js
+30. Parseo de texto a JSON estructurado
+
+### FASE 8: Frontend Core
+31. Layout principal con navegación
+32. Páginas de Login/Register
+33. Dashboard con "Mis Recetas"
+34. Formulario de creación manual de receta
+35. Detalle de receta (con/sin costos según propiedad)
+
+### FASE 9: Frontend Community
+36. Página de Comunidad
+37. Sistema de favoritos
+38. Buscador de recetas
+
+### FASE 10: Frontend Costs
+39. Panel de gestión de costos
+40. Visualización de costo total y precio sugerido
+41. Formulario de precios por ingrediente
+
+### FASE 11: PWA
+42. Service Worker con Workbox
+43. Manifest.json completo
+44. Caché de recetas propias y favoritas en IndexedDB
+45. Sincronización offline-online
+
+### FASE 12: Polish
+46. Manejo de errores UI
+47. Loading states
+48. Toasts/notificaciones
+49. Responsive final
+50. README con instrucciones de instalación
+
+## FORMATO DE RESPUESTA
+
+Para cada archivo/módulo que generes:
+
+1. **Indica la ruta completa**: `frontend/src/components/RecipeCard.tsx`
+2. **Código completo** sin omitir partes (no uses "// ... resto del código")
+3. **Comentarios** solo en lógica de negocio crítica
+4. **Exportaciones** claras (named exports preferentemente)
+5. **Tipos TypeScript** estrictos (no usar `any`)
+
+## VALIDACIONES Y ERRORES
+
+Todos los endpoints deben:
+- Validar JWT en rutas protegidas
+- Validar body/params/query con Zod
+- Retornar errores con este formato:
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Descripción legible",
+    "details": [/* errores específicos */]
+  }
+}
+
+Respuestas exitosas:
+{
+  "success": true,
+  "data": {/* payload */},
+  "meta": {/* pagination, etc */}
+}
+
+TESTING (Mínimo)
+Genera tests para:
+
+Autenticación (register, login, JWT validation)
+CRUD recetas (crear, editar, eliminar)
+Privacidad de costos (verificar filtrado)
+Favoritos (agregar, quitar)
+Usa: Jest + Supertest para backend, Vitest + Testing Library para frontend.
+
+CRITERIOS DE ACEPTACIÓN
+El proyecto está completo cuando:
+
+✅ Puedo registrarme, login y crear recetas
+✅ Puedo asignar costos y ver precio sugerido
+✅ Las recetas públicas NO muestran costos de otros usuarios
+✅ Funciona offline (puedo ver mis recetas sin internet)
+✅ Puedo hacer favoritos de recetas comunitarias
+✅ El OCR extrae al menos nombre e ingredientes de un PDF simple
+✅ La UI es responsive (mobile y desktop)
+✅ Docker Compose levanta todo con docker-compose up
+PREGUNTAS ANTES DE EMPEZAR
+Si tienes dudas técnicas, pregúntame. Si no, comienza con:
+"Iniciando SweetCost - Fase 1: Setup Base. Generando estructura de carpetas..."
+
+¿Estás listo? Comencemos.
+
+
+---
+
+# 2️⃣ ESPECIFICACIÓN TÉCNICA COMPLETA
+
+```markdown
+# ESPECIFICACIÓN TÉCNICA - SWEETCOST v1.0
+
+## 1. ARQUITECTURA DEL SISTEMA
+
+### 1.1 Patrón Arquitectónico
+- **Frontend**: Component-Based Architecture (React)
+- **Backend**: Layered Architecture (MVC adaptado)
+  - Routes → Controllers → Services → Repositories
+- **Database**: Relacional (PostgreSQL con Prisma ORM)
+
+### 1.2 Comunicación
+- REST API sobre HTTP/HTTPS
+- JSON como formato de intercambio
+- JWT Bearer Token para autenticación
+- WebSocket NO requerido (v1)
+
+### 1.3 Seguridad
+- Passwords: bcrypt con salt rounds = 10
+- JWT: HS256, expiración 7 días
+- HTTPS en producción (Let's Encrypt)
+- CORS: Whitelist de dominios permitidos
+- Sanitización de inputs (XSS prevention)
+- Rate Limiting: 100 req/15min por IP
+
+## 2. MODELO DE DATOS RELACIONAL
+
+### 2.1 Diagrama Entidad-Relación
+
+Usuario (1) ─────< (N) Receta
+│
+├──< (N) Ingrediente
+└──< (1) CostoReceta
+
+Usuario (N) ────< Favorito >──── (N) Receta
+
+Usuario (N) ────< Reporte >──── (N) Receta
+
+
+### 2.2 Tablas Completas
+
+#### TABLA: usuario
+```sql
+CREATE TABLE usuario (
+  id_usuario       UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email            VARCHAR(255) UNIQUE NOT NULL,
+  contraseña_hash  VARCHAR(255) NOT NULL,
+  nombre_usuario   VARCHAR(100),
+  fecha_registro   TIMESTAMP DEFAULT NOW(),
+  estado           VARCHAR(30) CHECK (estado IN ('ACTIVO', 'BLOQUEADO', 'PENDIENTE_VERIFICACION')) DEFAULT 'ACTIVO',
+  rol              VARCHAR(20) CHECK (rol IN ('PASTELERO', 'ADMINISTRADOR')) DEFAULT 'PASTELERO',
+  margen_ganancia_defecto DECIMAL(5,2) DEFAULT 35.00,
+  
+  CONSTRAINT check_email_format CHECK (email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}$'),
+  CONSTRAINT check_margen_positivo CHECK (margen_ganancia_defecto >= 0 AND margen_ganancia_defecto <= 100)
+);
+
+CREATE INDEX idx_usuario_email ON usuario(email);
+
+TABLA: receta
+CREATE TABLE receta (
+  id_receta         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  id_usuario        UUID NOT NULL REFERENCES usuario(id_usuario) ON DELETE CASCADE,
+  nombre            VARCHAR(255) NOT NULL,
+  pasos             TEXT NOT NULL,
+  visibilidad       VARCHAR(20) CHECK (visibilidad IN ('PUBLICA', 'PRIVADA')) DEFAULT 'PRIVADA',
+  estado            VARCHAR(30) CHECK (estado IN ('ACTIVA', 'OCULTA_POR_MODERACION', 'ELIMINADA')) DEFAULT 'ACTIVA',
+  foto_url          VARCHAR(500),
+  fecha_creacion    TIMESTAMP DEFAULT NOW(),
+  fecha_modificacion TIMESTAMP DEFAULT NOW(),
+  
+  CONSTRAINT check_nombre_no_vacio CHECK (LENGTH(TRIM(nombre)) > 0),
+  CONSTRAINT check_pasos_no_vacio CHECK (LENGTH(TRIM(pasos)) > 0)
+);
+
+CREATE INDEX idx_receta_usuario ON receta(id_usuario);
+CREATE INDEX idx_receta_visibilidad ON receta(visibilidad, estado);
+
+TABLA: ingrediente
+CREATE TABLE ingrediente (
+  id_ingrediente  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  id_receta       UUID NOT NULL REFERENCES receta(id_receta) ON DELETE CASCADE,
+  nombre          VARCHAR(255) NOT NULL,
+  cantidad        DECIMAL(10,3) NOT NULL,
+  unidad          VARCHAR(20) CHECK (unidad IN ('GRAMOS', 'KILOGRAMOS', 'LITROS', 'MILILITROS', 'UNIDADES', 'CUCHARADAS', 'CUCHARADITAS', 'TAZAS', 'OTRO')),
+  precio_unitario DECIMAL(10,2), -- PRIVADO
+  
+  CONSTRAINT check_cantidad_positiva CHECK (cantidad > 0),
+  CONSTRAINT check_precio_positivo CHECK (precio_unitario IS NULL OR precio_unitario >= 0)
+);
+
+CREATE INDEX idx_ingrediente_receta ON ingrediente(id_receta);
+
+TABLA: costo_receta
+CREATE TABLE costo_receta (
+  id_costo        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  id_receta       UUID UNIQUE NOT NULL REFERENCES receta(id_receta) ON DELETE CASCADE,
+  margen_ganancia DECIMAL(5,2) NOT NULL DEFAULT 35.00,
+  costo_total     DECIMAL(10,2) DEFAULT 0,
+  precio_sugerido DECIMAL(10,2) DEFAULT 0,
+  
+  CONSTRAINT check_margen_valido CHECK (margen_ganancia >= 0 AND margen_ganancia <= 200)
+);
+
+-- Trigger para recalcular automáticamente
+CREATE OR REPLACE FUNCTION recalcular_costos()
+RETURNS TRIGGER AS $$
+BEGIN
+  UPDATE costo_receta
+  SET 
+    costo_total = (
+      SELECT COALESCE(SUM(cantidad * COALESCE(precio_unitario, 0)), 0)
+      FROM ingrediente
+      WHERE id_receta = NEW.id_receta
+    ),
+    precio_sugerido = costo_total * (1 + margen_ganancia / 100)
+  WHERE id_receta = NEW.id_receta;
+  
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_recalcular_costos
+AFTER INSERT OR UPDATE ON ingrediente
+FOR EACH ROW EXECUTE FUNCTION recalcular_costos();
+
+TABLA: favorito
+CREATE TABLE favorito (
+  id_favorito   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  id_usuario    UUID NOT NULL REFERENCES usuario(id_usuario) ON DELETE CASCADE,
+  id_receta     UUID NOT NULL REFERENCES receta(id_receta) ON DELETE CASCADE,
+  fecha_agregado TIMESTAMP DEFAULT NOW(),
+  
+  CONSTRAINT unique_favorito UNIQUE(id_usuario, id_receta)
+);
+
+CREATE INDEX idx_favorito_usuario ON favorito(id_usuario);
+
+TABLA: reporte
+CREATE TABLE reporte (
+  id_reporte           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  id_receta            UUID NOT NULL REFERENCES receta(id_receta),
+  id_usuario_reportante UUID NOT NULL REFERENCES usuario(id_usuario),
+  motivo               VARCHAR(50) CHECK (motivo IN ('CONTENIDO_INAPROPIADO', 'INFORMACION_INCORRECTA', 'PLAGIO', 'PUBLICIDAD', 'OTRO')),
+  descripcion          TEXT,
+  estado               VARCHAR(20) CHECK (estado IN ('PENDIENTE', 'RESUELTO', 'DESESTIMADO')) DEFAULT 'PENDIENTE',
+  fecha_reporte        TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX idx_reporte_estado ON reporte(estado);
+
+3. API REST - ENDPOINTS COMPLETOS
+3.1 Convenciones
+Base URL: /api/v1
+Headers requeridos:
+Content-Type: application/json
+Authorization: Bearer <JWT> (rutas protegidas)
+3.2 Códigos de Estado HTTP
+200 OK - Operación exitosa
+201 Created - Recurso creado
+204 No Content - Eliminación exitosa
+400 Bad Request - Datos inválidos
+401 Unauthorized - Token inválido/ausente
+403 Forbidden - Sin permisos
+404 Not Found - Recurso no existe
+409 Conflict - Conflicto (ej: email duplicado)
+500 Internal Server Error - Error del servidor
+3.3 Endpoints de Autenticación
+POST /api/v1/auth/register
+Registra un nuevo usuario.
+
+Request Body:
+{
+  "email": "user@example.com",
+  "password": "MySecurePass123!",
+  "confirmPassword": "MySecurePass123!",
+  "nombreUsuario": "Juan Pastelero" // Opcional
+}
+
+Validaciones:
+
+Email: formato válido, no duplicado
+Password: mínimo 8 caracteres, al menos 1 mayúscula, 1 número
+confirmPassword: debe coincidir
+Response 201:
+{
+  "success": true,
+  "data": {
+    "user": {
+      "id": "uuid",
+      "email": "user@example.com",
+      "nombreUsuario": "Juan Pastelero",
+      "rol": "PASTELERO"
+    },
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }
+}
+
+Response 400:
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Datos inválidos",
+    "details": [
+      {
+        "field": "email",
+        "message": "Email ya está registrado"
+      }
+    ]
+  }
+}
+
+POST /api/v1/auth/login
+Inicia sesión.
+
+Request Body:
+{
+  "email": "user@example.com",
+  "password": "MySecurePass123!"
+}
+
+Response 200:
+{
+  "success": true,
+  "data": {
+    "user": {
+      "id": "uuid",
+      "email": "user@example.com",
+      "nombreUsuario": "Juan Pastelero",
+      "rol": "PASTELERO",
+      "margenGananciaDefecto": 35.00
+    },
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  }
+}
+
+Response 401:
+{
+  "success": false,
+  "error": {
+    "code": "INVALID_CREDENTIALS",
+    "message": "Email o contraseña incorrectos"
+  }
+}
+
+GET /api/v1/auth/me
+Obtiene usuario actual (requiere autenticación).
+
+Headers:
+Authorization: Bearer <token>
+
+Response 200:
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "email": "user@example.com",
+    "nombreUsuario": "Juan Pastelero",
+    "rol": "PASTELERO",
+    "margenGananciaDefecto": 35.00,
+    "fechaRegistro": "2024-01-15T10:30:00Z"
+  }
+}
+
+3.4 Endpoints de Recetas
+POST /api/v1/recipes
+Crea una nueva receta (requiere autenticación).
+
+Request Body:
+{
+  "nombre": "Torta de Chocolate",
+  "pasos": "1. Mezclar ingredientes secos\n2. Agregar huevos...",
+  "visibilidad": "PRIVADA",
+  "fotoUrl": "https://...", // Opcional
+  "ingredientes": [
+    {
+      "nombre": "Harina",
+      "cantidad": 250,
+      "unidad": "GRAMOS"
+    },
+    {
+      "nombre": "Azúcar",
+      "cantidad": 200,
+      "unidad": "GRAMOS"
+    }
+  ]
+}
+
+Validaciones:
+
+nombre: 3-255 caracteres
+pasos: mínimo 10 caracteres
+ingredientes: mínimo 1
+visibilidad: PUBLICA o PRIVADA
+Response 201:
+{
+  "success": true,
+  "data": {
+    "id": "uuid-receta",
+    "nombre": "Torta de Chocolate",
+    "pasos": "1. Mezclar...",
+    "visibilidad": "PRIVADA",
+    "estado": "ACTIVA",
+    "idUsuario": "uuid-usuario",
+    "fechaCreacion": "2024-01-20T14:00:00Z",
+    "ingredientes": [
+      {
+        "id": "uuid-ing-1",
+        "nombre": "Harina",
+        "cantidad": 250,
+        "unidad": "GRAMOS",
+        "precioUnitario": null
+      }
+    ]
+  }
+}
+
+GET /api/v1/recipes/my-recipes
+Lista recetas del usuario actual (requiere autenticación).
+
+Query Params:
+
+page (opcional, default: 1)
+limit (opcional, default: 20, max: 100)
+search (opcional, búsqueda por nombre)
+Response 200:
+{
+  "success": true,
+  "data": [
+    {
+      "id": "uuid",
+      "nombre": "Torta de Chocolate",
+      "visibilidad": "PRIVADA",
+      "fechaCreacion": "2024-01-20T14:00:00Z",
+      "cantidadIngredientes": 5,
+      "costoTotal": 450.50, // Solo si existen costos
+      "precioSugerido": 607.68
+    }
+  ],
+  "meta": {
+    "total": 15,
+    "page": 1,
+    "limit": 20,
+    "totalPages": 1
+  }
+}
+
+GET /api/v1/recipes/:id
+Obtiene detalle de una receta.
+
+REGLA CRÍTICA:
+
+Si el usuario NO es el dueño:
+precioUnitario de ingredientes = null
+NO incluir costoReceta
+Si el usuario ES el dueño:
+Incluir todos los datos
+Response 200 (Usuario dueño):
+
+JSON
+
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "nombre": "Torta de Chocolate",
+    "pasos": "1. Mezclar...",
+    "visibilidad": "PUBLICA",
+    "estado": "ACTIVA",
+    "fotoUrl": "https://...",
+    "fechaCreacion": "2024-01-20T14:00:00Z",
+    "autor": {
+      "id": "uuid-usuario",
+      "nombreUsuario": "Juan Pastelero"
+    },
+    "ingredientes": [
+      {
+        "id": "uuid-ing",
+        "nombre": "Harina",
+        "cantidad": 250,
+        "unidad": "GRAMOS",
+        "precioUnitario": 1.50 // ✅ VISIBLE para dueño
+      }
+    ],
+    "costoReceta": { // ✅ VISIBLE para dueño
+      "margenGanancia": 35,
+      "costoTotal": 450.50,
+      "precioSugerido": 607.68
+    },
+    "esFavorita": false,
+    "esPropietario": true
+  }
+}
+Response 200 (Usuario NO dueño):
+
+JSON
+
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "nombre": "Torta de Chocolate",
+    "pasos": "1. Mezclar...",
+    "visibilidad": "PUBLICA",
+    "fotoUrl": "https://...",
+    "fechaCreacion": "2024-01-20T14:00:00Z",
+    "autor": {
+      "id": "uuid-usuario",
+      "nombreUsuario": "Juan Pastelero"
+    },
+    "ingredientes": [
+      {
+        "id": "uuid-ing",
+        "nombre": "Harina",
+        "cantidad": 250,
+        "unidad": "GRAMOS",
+        "precioUnitario": null // ❌ OCULTO
+      }
+    ],
+    // ❌ costoReceta NO incluido
+    "esFavorita": true,
+    "esPropietario": false
+  }
+}
+PUT /api/v1/recipes/:id
+Actualiza una receta (solo dueño).
+
+Request Body:
+
+JSON
+
+{
+  "nombre": "Torta de Chocolate Mejorada",
+  "pasos": "...",
+  "visibilidad": "PUBLICA",
+  "ingredientes": [
+    {
+      "id": "uuid-existente", // Para actualizar
+      "nombre": "Harina",
+      "cantidad": 300,
+      "unidad": "GRAMOS"
+    },
+    {
+      // Sin id = nuevo ingrediente
+      "nombre": "Cacao",
+      "cantidad": 50,
+      "unidad": "GRAMOS"
+    }
+  ]
+}
+Validación:
+
+Verificar que el usuario sea el dueño (403 si no)
+Ingredientes con id: actualizar existentes
+Ingredientes sin id: crear nuevos
+Ingredientes no enviados: eliminar
+Response 200: (igual estructura que GET)
+
+DELETE /api/v1/recipes/:id
+Elimina una receta (solo dueño).
+
+Response 204: Sin contenido
+
+Response 403:
+
+JSON
+
+{
+  "success": false,
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "No tienes permisos para eliminar esta receta"
+  }
+}
+3.5 Endpoints de Comunidad
+GET /api/v1/recipes/community
+Lista recetas públicas de todos los usuarios.
+
+Query Params:
+
+page, limit, search (igual que /my-recipes)
+Response 200:
+
+JSON
+
+{
+  "success": true,
+  "data": [
+    {
+      "id": "uuid",
+      "nombre": "Brownie de Nuez",
+      "visibilidad": "PUBLICA",
+      "fechaCreacion": "2024-01-18T10:00:00Z",
+      "autor": {
+        "id": "uuid-otro-usuario",
+        "nombreUsuario": "María Repostera"
+      },
+      "cantidadIngredientes": 8,
+      "esFavorita": false,
+      "cantidadFavoritos": 23
+    }
+  ],
+  "meta": { /* pagination */ }
+}
+FILTRO: Solo recetas con visibilidad = PUBLICA y estado = ACTIVA
+
+3.6 Endpoints de Favoritos
+POST /api/v1/favorites/:recipeId
+Marca una receta como favorita.
+
+Validaciones:
+
+La receta debe existir y ser pública
+No duplicar favoritos
+Response 201:
+
+JSON
+
+{
+  "success": true,
+  "data": {
+    "id": "uuid-favorito",
+    "idReceta": "uuid-receta",
+    "fechaAgregado": "2024-01-20T15:30:00Z"
+  }
+}
+Response 400: (si ya es favorita)
+
+JSON
+
+{
+  "success": false,
+  "error": {
+    "code": "ALREADY_FAVORITE",
+    "message": "Esta receta ya está en tus favoritos"
+  }
+}
+DELETE /api/v1/favorites/:recipeId
+Quita una receta de favoritos.
+
+Response 204: Sin contenido
+
+GET /api/v1/favorites
+Lista favoritos del usuario.
+
+Response 200:
+
+JSON
+
+{
+  "success": true,
+  "data": [
+    {
+      "id": "uuid-favorito",
+      "fechaAgregado": "2024-01-20T15:30:00Z",
+      "receta": {
+        "id": "uuid-receta",
+        "nombre": "Brownie de Nuez",
+        "autor": {
+          "nombreUsuario": "María Repostera"
+        }
+      }
+    }
+  ]
+}
+3.7 Endpoints de Costos
+POST /api/v1/recipes/:id/costs
+Crea o actualiza costos de una receta (solo dueño).
+
+Request Body:
+
+JSON
+
+{
+  "margenGanancia": 40,
+  "ingredientes": [
+    {
+      "idIngrediente": "uuid-ing-1",
+      "precioUnitario": 1.50
+    },
+    {
+      "idIngrediente": "uuid-ing-2",
+      "precioUnitario": 2.00
+    }
+  ]
+}
+Proceso:
+
+Actualizar precio_unitario de cada ingrediente
+Trigger recalcula automáticamente costo_total
+Actualizar/crear costo_receta con margen_ganancia
+Calcular precio_sugerido = costo_total * (1 + margen/100)
+Response 200:
+
+JSON
+
+{
+  "success": true,
+  "data": {
+    "margenGanancia": 40,
+    "costoTotal": 500.00,
+    "precioSugerido": 700.00
+  }
+}
+GET /api/v1/recipes/:id/costs
+Obtiene costos de una receta (solo dueño).
+
+Response 200: (igual que POST)
+
+Response 403:
+
+JSON
+
+{
+  "success": false,
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "No tienes permisos para ver los costos de esta receta"
+  }
+}
+3.8 Endpoint de OCR (Básico)
+POST /api/v1/recipes/extract
+Extrae datos de receta desde PDF o imagen.
+
+Request: Multipart/form-data
+
+text
+
+file: [archivo PDF/JPG/PNG] (max 10MB)
+Proceso:
+
+Validar formato (PDF, JPG, PNG)
+Extraer texto con Tesseract.js
+Parsear texto buscando patrones:
+Nombre: Primera línea o título más grande
+Ingredientes: Líneas con números + unidades
+Pasos: Párrafos numerados
+Response 200:
+
+JSON
+
+{
+  "success": true,
+  "data": {
+    "nombre": "Torta de Chocolate",
+    "ingredientes": [
+      {
+        "nombre": "Harina",
+        "cantidad": 250,
+        "unidad": "GRAMOS"
+      }
+    ],
+    "pasos": "1. Mezclar ingredientes...",
+    "confianza": 0.85 // 0-1, precisión del OCR
+  }
+}
+Response 400: (formato inválido)
+
+JSON
+
+{
+  "success": false,
+  "error": {
+    "code": "INVALID_FILE",
+    "message": "El archivo debe ser PDF, JPG o PNG"
+  }
+}
+4. REGLAS DE NEGOCIO
+RN01: Privacidad de Costos
+Descripción: Los costos de ingredientes y datos de costo_receta son PRIVADOS.
+
+Implementación:
+
+TypeScript
+
+function filterRecipeCosts(recipe, currentUserId) {
+  if (recipe.idUsuario !== currentUserId) {
+    // Eliminar precios de ingredientes
+    recipe.ingredientes = recipe.ingredientes.map(ing => ({
+      ...ing,
+      precioUnitario: null
+    }));
+    
+    // Eliminar costos totales
+    delete recipe.costoReceta;
+  }
+  return recipe;
+}
+RN02: Recalculo Automático de Costos
+Descripción: Al modificar precio o cantidad de ingredientes, recalcular automáticamente.
+
+Implementación: Trigger SQL (ver sección 2.2)
+
+RN03: Visibilidad de Recetas
+Descripción:
+
+PUBLICA: Visible en comunidad para todos (sin costos)
+PRIVADA: Solo visible para el dueño
+Validación en endpoints:
+
+TypeScript
+
+// En GET /recipes/community
+const recipes = await prisma.receta.findMany({
+  where: {
+    visibilidad: 'PUBLICA',
+    estado: 'ACTIVA'
+  }
+});
+RN04: Favoritos Solo en Públicas
+Descripción: Solo se pueden marcar como favoritas recetas públicas.
+
+Validación:
+
+TypeScript
+
+const recipe = await prisma.receta.findUnique({
+  where: { id: recipeId }
+});
+
+if (recipe.visibilidad !== 'PUBLICA') {
+  throw new ForbiddenError('Solo puedes guardar recetas públicas');
+}
+RN05: Cambio de Visibilidad
+Descripción:
+
+Al cambiar PRIVADA → PUBLICA: La receta aparece en comunidad
+Al cambiar PUBLICA → PRIVADA: Se elimina de favoritos de otros usuarios
+Implementación:
+
+TypeScript
+
+if (oldVisibility === 'PUBLICA' && newVisibility === 'PRIVADA') {
+  // Eliminar de favoritos de otros usuarios
+  await prisma.favorito.deleteMany({
+    where: {
+      idReceta: recipeId,
+      idUsuario: { not: recipe.idUsuario }
+    }
+  });
+}
+RN06: Validación de Margen
+Descripción: Margen de ganancia entre 0% y 200%
+
+Validación Zod:
+
+TypeScript
+
+const CostSchema = z.object({
+  margenGanancia: z.number().min(0).max(200)
+});
+RN07: Unidades de Medida Estandarizadas
+Descripción: Solo permitir unidades predefinidas (enum).
+
+Validación:
+
+TypeScript
+
+enum UnidadMedida {
+  GRAMOS = 'GRAMOS',
+  KILOGRAMOS = 'KILOGRAMOS',
+  LITROS = 'LITROS',
+  MILILITROS = 'MILILITROS',
+  UNIDADES = 'UNIDADES',
+  CUCHARADAS = 'CUCHARADAS',
+  CUCHARADITAS = 'CUCHARADITAS',
+  TAZAS = 'TAZAS',
+  OTRO = 'OTRO'
+}
+5. PWA - FUNCIONALIDAD OFFLINE
+5.1 Service Worker Strategy
+Rutas a cachear:
+
+App Shell (HTML, CSS, JS): Cache First
+Recetas Propias (/api/v1/recipes/my-recipes): Network First, fallback a cache
+Favoritos (/api/v1/favorites): Network First, fallback a cache
+Imágenes: Cache First con expiración 30 días
+Implementación Workbox:
+
+JavaScript
+
+import { precacheAndRoute } from 'workbox-precaching';
+import { registerRoute } from 'workbox-routing';
+import { NetworkFirst, CacheFirst } from 'workbox-strategies';
+import { ExpirationPlugin } from 'workbox-expiration';
+
+// App Shell
+precacheAndRoute(self.__WB_MANIFEST);
+
+// API: Recetas propias
+registerRoute(
+  /\/api\/v1\/recipes\/my-recipes/,
+  new NetworkFirst({
+    cacheName: 'my-recipes-cache',
+    plugins: [
+      new ExpirationPlugin({
+        maxEntries: 50,
+        maxAgeSeconds: 7 * 24 * 60 * 60 // 7 días
+      })
+    ]
+  })
+);
+
+// API: Favoritos
+registerRoute(
+  /\/api\/v1\/favorites/,
+  new NetworkFirst({
+    cacheName: 'favorites-cache',
+    plugins: [
+      new ExpirationPlugin({
+        maxEntries: 100,
+        maxAgeSeconds: 7 * 24 * 60 * 60
+      })
+    ]
+  })
+);
+
+// Imágenes
+registerRoute(
+  /\.(?:png|jpg|jpeg|svg|gif)$/,
+  new CacheFirst({
+    cacheName: 'images-cache',
+    plugins: [
+      new ExpirationPlugin({
+        maxEntries: 60,
+        maxAgeSeconds: 30 * 24 * 60 * 60 // 30 días
+      })
+    ]
+  })
+);
+5.2 IndexedDB para Datos Offline
+Estructura con Dexie.js:
+
+TypeScript
+
+import Dexie, { Table } from 'dexie';
+
+interface Recipe {
+  id: string;
+  nombre: string;
+  pasos: string;
+  ingredientes: Ingredient[];
+  fechaCreacion: string;
+  syncStatus: 'synced' | 'pending' | 'offline-created';
+}
+
+class SweetCostDB extends Dexie {
+  recipes!: Table<Recipe>;
+  favorites!: Table<Recipe>;
+
+  constructor() {
+    super('SweetCostDB');
+    this.version(1).stores({
+      recipes: 'id, nombre, fechaCreacion, syncStatus',
+      favorites: 'id, nombre'
+    });
+  }
+}
+
+export const db = new SweetCostDB();
+5.3 Sincronización Offline-Online
+Queue de sincronización:
+
+TypeScript
+
+interface SyncAction {
+  id: string;
+  type: 'CREATE' | 'UPDATE' | 'DELETE';
+  resource: 'recipe' | 'cost' | 'favorite';
+  payload: any;
+  timestamp: number;
+}
+
+// Guardar acción pendiente
+async function queueSyncAction(action: SyncAction) {
+  await db.syncQueue.add(action);
+}
+
+// Procesar queue al reconectar
+window.addEventListener('online', async () => {
+  const pendingActions = await db.syncQueue.toArray();
+  
+  for (const action of pendingActions) {
+    try {
+      await processAction(action);
+      await db.syncQueue.delete(action.id);
+    } catch (error) {
+      console.error('Sync failed:', action, error);
+    }
+  }
+});
+5.4 Manifest.json
+JSON
+
+{
+  "name": "SweetCost - Gestor de Recetas",
+  "short_name": "SweetCost",
+  "description": "Gestiona recetas de pastelería y calcula costos automáticamente",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#f97316",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon-72x72.png",
+      "sizes": "72x72",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["food", "productivity"],
+  "screenshots": [
+    {
+      "src": "/screenshots/home.png",
+      "sizes": "1280x720",
+      "type": "image/png"
+    }
+  ]
+}
+6. TESTING REQUIREMENTS
+6.1 Backend Tests (Jest + Supertest)
+Test de Autenticación:
+
+TypeScript
+
+describe('POST /api/v1/auth/register', () => {
+  it('debe registrar un nuevo usuario', async () => {
+    const response = await request(app)
+      .post('/api/v1/auth/register')
+      .send({
+        email: 'test@example.com',
+        password: 'Test1234!',
+        confirmPassword: 'Test1234!'
+      });
+    
+    expect(response.status).toBe(201);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.user.email).toBe('test@example.com');
+    expect(response.body.data.token).toBeDefined();
+  });
+  
+  it('debe rechazar email duplicado', async () => {
+    // Crear usuario primero
+    await createUser('test@example.com', 'Pass123!');
+    
+    const response = await request(app)
+      .post('/api/v1/auth/register')
+      .send({
+        email: 'test@example.com',
+        password: 'Pass123!',
+        confirmPassword: 'Pass123!'
+      });
+    
+    expect(response.status).toBe(409);
+    expect(response.body.success).toBe(false);
+  });
+});
+Test de Privacidad de Costos:
+
+TypeScript
+
+describe('GET /api/v1/recipes/:id', () => {
+  it('debe ocultar costos a usuarios no-dueños', async () => {
+    const owner = await createUser('owner@test.com', 'Pass123!');
+    const other = await createUser('other@test.com', 'Pass123!');
+    
+    const recipe = await createRecipe(owner.id, {
+      nombre: 'Test Recipe',
+      visibilidad: 'PUBLICA',
+      ingredientes: [
+        { nombre: 'Harina', cantidad: 100, unidad: 'GRAMOS' }
+      ]
+    });
+    
+    await setCosts(recipe.id, {
+      margenGanancia: 30,
+      ingredientes: [
+        { idIngrediente: recipe.ingredientes[0].id, precioUnitario: 1.50 }
+      ]
+    });
+    
+    // Usuario NO-dueño consulta
+    const response = await request(app)
+      .get(`/api/v1/recipes/${recipe.id}`)
+      .set('Authorization', `Bearer ${other.token}`);
+    
+    expect(response.status).toBe(200);
+    expect(response.body.data.ingredientes[0].precioUnitario).toBeNull();
+    expect(response.body.data.costoReceta).toBeUndefined();
+  });
+});
+6.2 Frontend Tests (Vitest + Testing Library)
+Test de Componente RecipeCard:
+
+TypeScript
+
+import { render, screen } from '@testing-library/react';
+import { RecipeCard } from './RecipeCard';
+
+describe('RecipeCard', () => {
+  it('debe mostrar información básica de receta', () => {
+    const recipe = {
+      id: '1',
+      nombre: 'Torta de Chocolate',
+      visibilidad: 'PUBLICA',
+      autor: { nombreUsuario: 'Juan' }
+    };
+    
+    render(<RecipeCard recipe={recipe} />);
+    
+    expect(screen.getByText('Torta de Chocolate')).toBeInTheDocument();
+    expect(screen.getByText('Juan')).toBeInTheDocument();
+  });
+  
+  it('debe ocultar costos si no es propietario', () => {
+    const recipe = {
+      id: '1',
+      nombre: 'Torta',
+      esPropietario: false,
+      costoTotal: 500
+    };
+    
+    render(<RecipeCard recipe={recipe} />);
+    
+    expect(screen.queryByText('$500')).not.toBeInTheDocument();
+  });
+});
+7. VARIABLES DE ENTORNO
+.env.example:
+
+env
+
+# Backend
+NODE_ENV=development
+PORT=3000
+DATABASE_URL=postgresql://user:password@localhost:5432/sweetcost
+JWT_SECRET=your-super-secret-key-change-in-production
+JWT_EXPIRATION=7d
+
+# AWS S3 (o Minio local)
+AWS_ACCESS_KEY_ID=minioadmin
+AWS_SECRET_ACCESS_KEY=minioadmin
+AWS_REGION=us-east-1
+AWS_BUCKET_NAME=sweetcost-uploads
+AWS_ENDPOINT=http://localhost:9000
+
+# CORS
+CORS_ORIGIN=http://localhost:5173
+
+# Rate Limiting
+RATE_LIMIT_WINDOW_MS=900000
+RATE_LIMIT_MAX_REQUESTS=100
+
+# OCR
+OCR_PROVIDER=tesseract # tesseract | google-vision
+GOOGLE_VISION_API_KEY=your-api-key
+
+# Frontend
+VITE_API_URL=http://localhost:3000/api/v1
+8. CRITERIOS DE ACEPTACIÓN
+El proyecto está COMPLETO cuando:
+
+✅ Backend:
+
+ Puedo registrarme con email y recibir JWT
+ Puedo login y obtener token
+ Puedo crear recetas con ingredientes
+ Puedo asignar precios y ver costo total + precio sugerido
+ Las recetas de otros usuarios NO muestran costos
+ Puedo marcar favoritos en recetas públicas
+ El OCR extrae al menos nombre e ingredientes de un PDF
+✅ Frontend:
+
+ Formulario de registro funcional
+ Dashboard con mis recetas
+ Formulario de creación de recetas
+ Panel de gestión de costos (solo mis recetas)
+ Página de comunidad con recetas públicas
+ Sistema de favoritos funcional
+ Funciona offline (puedo ver mis recetas sin internet)
+✅ PWA:
+
+ Service Worker registrado correctamente
+ Manifest.json válido
+ Lighthouse PWA score > 90
+✅ Testing:
+
+ Al menos 10 tests backend (auth + recipes + costs)
+ Al menos 5 tests frontend (componentes críticos)
+ Coverage > 60%
+✅ DevOps:
+
+ Docker Compose levanta todo con docker-compose up
+ README con instrucciones claras de instalación
+ Migraciones de Prisma funcionan correctamente
+FIN DE ESPECIFICACIÓN TÉCNICA
+
+text
+
+
+---
+
+# 3️⃣ PRISMA SCHEMA COMPLETO
+
+```prisma
+// backend/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EstadoUsuario {
+  ACTIVO
+  BLOQUEADO
+  PENDIENTE_VERIFICACION
+}
+
+enum RolUsuario {
+  PASTELERO
+  ADMINISTRADOR
+}
+
+enum Visibilidad {
+  PUBLICA
+  PRIVADA
+}
+
+enum EstadoReceta {
+  ACTIVA
+  OCULTA_POR_MODERACION
+  ELIMINADA
+}
+
+enum UnidadMedida {
+  GRAMOS
+  KILOGRAMOS
+  LITROS
+  MILILITROS
+  UNIDADES
+  CUCHARADAS
+  CUCHARADITAS
+  TAZAS
+  OTRO
+}
+
+enum MotivoReporte {
+  CONTENIDO_INAPROPIADO
+  INFORMACION_INCORRECTA
+  PLAGIO
+  PUBLICIDAD
+  OTRO
+}
+
+enum EstadoReporte {
+  PENDIENTE
+  RESUELTO
+  DESESTIMADO
+}
+
+model Usuario {
+  idUsuario              String         @id @default(uuid()) @map("id_usuario")
+  email                  String         @unique
+  contraseñaHash         String         @map("contraseña_hash")
+  nombreUsuario          String?        @map("nombre_usuario")
+  fechaRegistro          DateTime       @default(now()) @map("fecha_registro")
+  estado                 EstadoUsuario  @default(ACTIVO)
+  rol                    RolUsuario     @default(PASTELERO)
+  margenGananciaDefecto  Decimal        @default(35.00) @map("margen_ganancia_defecto") @db.Decimal(5, 2)
+  
+  // Relaciones
+  recetas                Receta[]
+  favoritos              Favorito[]
+  reportes               Reporte[]      @relation("UsuarioReportante")
+  
+  @@map("usuario")
+}
+
+model Receta {
+  idReceta           String         @id @default(uuid()) @map("id_receta")
+  idUsuario          String         @map("id_usuario")
+  nombre             String
+  pasos              String         @db.Text
+  visibilidad        Visibilidad    @default(PRIVADA)
+  estado             EstadoReceta   @default(ACTIVA)
+  fotoUrl            String?        @map("foto_url")
+  fechaCreacion      DateTime       @default(now()) @map("fecha_creacion")
+  fechaModificacion  DateTime       @updatedAt @map("fecha_modificacion")
+  
+  // Relaciones
+  usuario            Usuario        @relation(fields: [idUsuario], references: [idUsuario], onDelete: Cascade)
+  ingredientes       Ingrediente[]
+  costoReceta        CostoReceta?
+  favoritos          Favorito[]
+  reportes           Reporte[]
+  
+  @@index([idUsuario])
+  @@index([visibilidad, estado])
+  @@map("receta")
+}
+
+model Ingrediente {
+  idIngrediente    String        @id @default(uuid()) @map("id_ingrediente")
+  idReceta         String        @map("id_receta")
+  nombre           String
+  cantidad         Decimal       @db.Decimal(10, 3)
+  unidad           UnidadMedida
+  precioUnitario   Decimal?      @map("precio_unitario") @db.Decimal(10, 2)
+  
+  // Relaciones
+  receta           Receta        @relation(fields: [idReceta], references: [idReceta], onDelete: Cascade)
+  
+  @@index([idReceta])
+  @@map("ingrediente")
+}
+
+model CostoReceta {
+  idCosto          String   @id @default(uuid()) @map("id_costo")
+  idReceta         String   @unique @map("id_receta")
+  margenGanancia   Decimal  @default(35.00) @map("margen_ganancia") @db.Decimal(5, 2)
+  costoTotal       Decimal  @default(0) @map("costo_total") @db.Decimal(10, 2)
+  precioSugerido   Decimal  @default(0) @map("precio_sugerido") @db.Decimal(10, 2)
+  
+  // Relaciones
+  receta           Receta   @relation(fields: [idReceta], references: [idReceta], onDelete: Cascade)
+  
+  @@map("costo_receta")
+}
+
+model Favorito {
+  idFavorito      String   @id @default(uuid()) @map("id_favorito")
+  idUsuario       String   @map("id_usuario")
+  idReceta        String   @map("id_receta")
+  fechaAgregado   DateTime @default(now()) @map("fecha_agregado")
+  
+  // Relaciones
+  usuario         Usuario  @relation(fields: [idUsuario], references: [idUsuario], onDelete: Cascade)
+  receta          Receta   @relation(fields: [idReceta], references: [idReceta], onDelete: Cascade)
+  
+  @@unique([idUsuario, idReceta])
+  @@index([idUsuario])
+  @@map("favorito")
+}
+
+model Reporte {
+  idReporte            String         @id @default(uuid()) @map("id_reporte")
+  idReceta             String         @map("id_receta")
+  idUsuarioReportante  String         @map("id_usuario_reportante")
+  motivo               MotivoReporte
+  descripcion          String?        @db.Text
+  estado               EstadoReporte  @default(PENDIENTE)
+  fechaReporte         DateTime       @default(now()) @map("fecha_reporte")
+  
+  // Relaciones
+  receta               Receta         @relation(fields: [idReceta], references: [idReceta])
+  usuarioReportante    Usuario        @relation("UsuarioReportante", fields: [idUsuarioReportante], references: [idUsuario])
+  
+  @@index([estado])
+  @@map("reporte")
+}
+4️⃣ ESTRUCTURA DE CARPETAS COMPLETA
+text
+
+sweetcost/
+│
+├── frontend/
+│   ├── public/
+│   │   ├── icons/
+│   │   │   ├── icon-72x72.png
+│   │   │   ├── icon-192x192.png
+│   │   │   └── icon-512x512.png
+│   │   ├── manifest.json
+│   │   └── robots.txt
+│   │
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── ui/               # shadcn components
+│   │   │   │   ├── button.tsx
+│   │   │   │   ├── input.tsx
+│   │   │   │   ├── card.tsx
+│   │   │   │   └── ...
+│   │   │   │
+│   │   │   ├── recipes/
+│   │   │   │   ├── RecipeCard.tsx
+│   │   │   │   ├── RecipeForm.tsx
+│   │   │   │   ├── RecipeDetail.tsx
+│   │   │   │   ├── RecipeList.tsx
+│   │   │   │   ├── IngredientForm.tsx
+│   │   │   │   └── CostPanel.tsx
+│   │   │   │
+│   │   │   ├── auth/
+│   │   │   │   ├── LoginForm.tsx
+│   │   │   │   ├── RegisterForm.tsx
+│   │   │   │   └── ProtectedRoute.tsx
+│   │   │   │
+│   │   │   └── layout/
+│   │   │       ├── Header.tsx
+│   │   │       ├── Footer.tsx
+│   │   │       ├── Sidebar.tsx
+│   │   │       └── Layout.tsx
+│   │   │
+│   │   ├── pages/
+│   │   │   ├── Home.tsx
+│   │   │   ├── Login.tsx
+│   │   │   ├── Register.tsx
+│   │   │   ├── Dashboard.tsx
+│   │   │   ├── MyRecipes.tsx
+│   │   │   ├── RecipeDetail.tsx
+│   │   │   ├── CreateRecipe.tsx
+│   │   │   ├── EditRecipe.tsx
+│   │   │   ├── Community.tsx
+│   │   │   ├── Favorites.tsx
+│   │   │   └── NotFound.tsx
+│   │   │
+│   │   ├── hooks/
+│   │   │   ├── useAuth.ts
+│   │   │   ├── useRecipes.ts
+│   │   │   ├── useFavorites.ts
+│   │   │   ├── useOffline.ts
+│   │   │   └── useToast.ts
+│   │   │
+│   │   ├── services/
+│   │   │   ├── api.ts             # Axios instance
+│   │   │   ├── auth.service.ts
+│   │   │   ├── recipes.service.ts
+│   │   │   ├── favorites.service.ts
+│   │   │   └── costs.service.ts
+│   │   │
+│   │   ├── store/
+│   │   │   ├── authStore.ts       # Zustand store
+│   │   │   ├── recipesStore.ts
+│   │   │   └── uiStore.ts
+│   │   │
+│   │   ├── lib/
+│   │   │   ├── db.ts              # Dexie.js (IndexedDB)
+│   │   │   ├── utils.ts
+│   │   │   └── validations.ts     # Zod schemas
+│   │   │
+│   │   ├── types/
+│   │   │   ├── index.ts
+│   │   │   ├── recipe.types.ts
+│   │   │   ├── user.types.ts
+│   │   │   └── api.types.ts
+│   │   │
+│   │   ├── utils/
+│   │   │   ├── formatters.ts
+│   │   │   ├── constants.ts
+│   │   │   └── helpers.ts
+│   │   │
+│   │   ├── App.tsx
+│   │   ├── main.tsx
+│   │   ├── index.css
+│   │   └── vite-env.d.ts
+│   │
+│   ├── .env.example
+│   ├── .gitignore
+│   ├── index.html
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── vite.config.ts
+│   ├── tailwind.config.js
+│   └── README.md
+│
+├── backend/
+│   ├── src/
+│   │   ├── routes/
+│   │   │   ├── index.ts
+│   │   │   ├── auth.routes.ts
+│   │   │   ├── recipes.routes.ts
+│   │   │   ├── favorites.routes.ts
+│   │   │   └── costs.routes.ts
+│   │   │
+│   │   ├── controllers/
+│   │   │   ├── auth.controller.ts
+│   │   │   ├── recipes.controller.ts
+│   │   │   ├── favorites.controller.ts
+│   │   │   └── costs.controller.ts
+│   │   │
+│   │   ├── services/
+│   │   │   ├── auth.service.ts
+│   │   │   ├── recipes.service.ts
+│   │   │   ├── favorites.service.ts
+│   │   │   ├── costs.service.ts
+│   │   │   └── ocr.service.ts
+│   │   │
+│   │   ├── repositories/
+│   │   │   ├── user.repository.ts
+│   │   │   ├── recipe.repository.ts
+│   │   │   ├── favorite.repository.ts
+│   │   │   └── cost.repository.ts
+│   │   │
+│   │   ├── middleware/
+│   │   │   ├── auth.middleware.ts
+│   │   │   ├── validate.middleware.ts
+│   │   │   ├── error.middleware.ts
+│   │   │   ├── rateLimit.middleware.ts
+│   │   │   └── upload.middleware.ts
+│   │   │
+│   │   ├── utils/
+│   │   │   ├── jwt.util.ts
+│   │   │   ├── password.util.ts
+│   │   │   ├── response.util.ts
+│   │   │   └── errors.util.ts
+│   │   │
+│   │   ├── types/
+│   │   │   ├── index.ts
+│   │   │   ├── express.d.ts
+│   │   │   └── models.types.ts
+│   │   │
+│   │   ├── config/
+│   │   │   ├── database.ts
+│   │   │   ├── s3.ts
+│   │   │   └── env.ts
+│   │   │
+│   │   ├── validations/
+│   │   │   ├── auth.validation.ts
+│   │   │   ├── recipe.validation.ts
+│   │   │   └── cost.validation.ts
+│   │   │
+│   │   ├── app.ts
+│   │   └── server.ts
+│   │
+│   ├── prisma/
+│   │   ├── schema.prisma
+│   │   ├── migrations/
+│   │   └── seed.ts
+│   │
+│   ├── tests/
+│   │   ├── auth.test.ts
+│   │   ├── recipes.test.ts
+│   │   ├── costs.test.ts
+│   │   └── setup.ts
+│   │
+│   ├── .env.example
+│   ├── .gitignore
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── jest.config.js
+│   └── README.md
+│
+├── docker-compose.yml
+├── .gitignore
+└── README.md
+5️⃣ VALIDACIONES ZOD COMPLETAS
+TypeScript
+
+// backend/src/validations/auth.validation.ts
+
+import { z } from 'zod';
+
+export const registerSchema = z.object({
+  body: z.object({
+    email: z.string().email('Email inválido'),
+    password: z
+      .string()
+      .min(8, 'La contraseña debe tener mínimo 8 caracteres')
+      .regex(/[A-Z]/, 'Debe contener al menos una mayúscula')
+      .regex(/[0-9]/, 'Debe contener al menos un número'),
+    confirmPassword: z.string(),
+    nombreUsuario: z.string().min(3).max(100).optional()
+  }).refine((data) => data.password === data.confirmPassword, {
+    message: 'Las contraseñas no coinciden',
+    path: ['confirmPassword']
+  })
+});
+
+export const loginSchema = z.object({
+  body: z.object({
+    email: z.string().email('Email inválido'),
+    password: z.string().min(1, 'Contraseña requerida')
+  })
+});
+TypeScript
+
+// backend/src/validations/recipe.validation.ts
+
+import { z } from 'zod';
+
+const unidadMedidaEnum = z.enum([
+  'GRAMOS', 'KILOGRAMOS', 'LITROS', 'MILILITROS',
+  'UNIDADES', 'CUCHARADAS', 'CUCHARADITAS', 'TAZAS', 'OTRO'
+]);
+
+const ingredienteSchema = z.object({
+  nombre: z.string().min(2).max(255),
+  cantidad: z.number().positive(),
+  unidad: unidadMedidaEnum
+});
+
+export const createRecipeSchema = z.object({
+  body: z.object({
+    nombre: z.string().min(3).max(255),
+    pasos: z.string().min(10),
+    visibilidad: z.enum(['PUBLICA', 'PRIVADA']).default('PRIVADA'),
+    fotoUrl: z.string().url().optional(),
+    ingredientes: z.array(ingredienteSchema).min(1, 'Debe haber al menos un ingrediente')
+  })
+});
+
+export const updateRecipeSchema = z.object({
+  body: z.object({
+    nombre: z.string().min(3).max(255).optional(),
+    pasos: z.string().min(10).optional(),
+    visibilidad: z.enum(['PUBLICA', 'PRIVADA']).optional(),
+    fotoUrl: z.string().url().optional(),
+    ingredientes: z.array(
+      ingredienteSchema.extend({
+        id: z.string().uuid().optional() // Si tiene id = actualizar, sino = crear
+      })
+    ).optional()
+  })
+});
+TypeScript
+
+// backend/src/validations/cost.validation.ts
+
+import { z } from 'zod';
+
+export const setCostsSchema = z.object({
+  body: z.object({
+    margenGanancia: z.number().min(0).max(200),
+    ingredientes: z.array(
+      z.object({
+        idIngrediente: z.string().uuid(),
+        precioUnitario: z.number().nonnegative()
+      })
+    )
+  })
+});
+6️⃣ DOCKER COMPOSE COMPLETO
+YAML
+
+# docker-compose.yml
+
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: sweetcost-db
+    environment:
+      POSTGRES_USER: sweetcost
+      POSTGRES_PASSWORD: sweetcost123
+      POSTGRES_DB: sweetcost
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sweetcost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    container_name: sweetcost-storage
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sweetcost-backend
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://sweetcost:sweetcost123@postgres:5432/sweetcost
+      JWT_SECRET: dev-secret-key-change-in-production
+      AWS_ENDPOINT: http://minio:9000
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin
+      CORS_ORIGIN: http://localhost:5173
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    command: npm run dev
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sweetcost-frontend
+    environment:
+      VITE_API_URL: http://localhost:3000/api/v1
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev
+
+volumes:
+  postgres_data:
+  minio_data:
+Dockerfile
+
+# backend/Dockerfile
+
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm install
+
+COPY . .
+
+RUN npx prisma generate
+
+EXPOSE 3000
+
+CMD ["npm", "run", "dev"]
+Dockerfile
+
+# frontend/Dockerfile
+
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm install
+
+COPY . .
+
+EXPOSE 5173
+
+CMD ["npm", "run", "dev"]
+7️⃣ SCRIPTS NPM REQUERIDOS
+JSON
+
+// backend/package.json
+
+{
+  "name": "sweetcost-backend",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:seed": "tsx prisma/seed.ts",
+    "test": "jest --coverage",
+    "test:watch": "jest --watch",
+    "lint": "eslint src --ext .ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.0.0",
+    "express": "^4.18.2",
+    "bcrypt": "^5.1.1",
+    "jsonwebtoken": "^9.0.2",
+    "zod": "^3.22.0",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "express-rate-limit": "^7.1.0",
+    "multer": "^1.4.5-lts.1",
+    "aws-sdk": "^2.1490.0",
+    "tesseract.js": "^5.0.0",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.10.0",
+    "@types/bcrypt": "^5.0.2",
+    "@types/jsonwebtoken": "^9.0.5",
+    "@types/cors": "^2.8.17",
+    "@types/multer": "^1.4.11",
+    "prisma": "^5.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.3.0",
+    "jest": "^29.7.0",
+    "@types/jest": "^29.5.8",
+    "supertest": "^6.3.3",
+    "@types/supertest": "^6.0.1"
+  }
+}
+JSON
+
+// frontend/package.json
+
+{
+  "name": "sweetcost-frontend",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest",
+    "lint": "eslint . --ext ts,tsx"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^6.20.0",
+    "zustand": "^4.4.7",
+    "axios": "^1.6.2",
+    "zod": "^3.22.4",
+    "react-hook-form": "^7.48.2",
+    "@hookform/resolvers": "^3.3.2",
+    "dexie": "^3.2.4",
+    "dexie-react-hooks": "^1.1.7",
+    "workbox-window": "^7.0.0",
+    "workbox-precaching": "^7.0.0",
+    "workbox-routing": "^7.0.0",
+    "workbox-strategies": "^7.0.0",
+    "workbox-expiration": "^7.0.0",
+    "react-hot-toast": "^2.4.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.43",
+    "@types/react-dom": "^18.2.17",
+    "@vitejs/plugin-react": "^4.2.1",
+    "vite": "^5.0.0",
+    "typescript": "^5.2.2",
+    "tailwindcss": "^3.3.0",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.32",
+    "vite-plugin-pwa": "^0.17.0",
+    "vitest": "^1.0.0",
+    "@testing-library/react": "^14.1.2",
+    "@testing-library/jest-dom": "^6.1.5",
+    "@testing-library/user-event": "^14.5.1"
+  }
+}
+8️⃣ INSTRUCCIONES FINALES PARA LA IA
+Markdown
+
+# CHECKLIST DE IMPLEMENTACIÓN
+
+## Paso 1: Configuración Inicial
+- [ ] Crear estructura de carpetas completa
+- [ ] Generar package.json de frontend y backend
+- [ ] Configurar TypeScript (tsconfig.json)
+- [ ] Crear .env.example en ambos proyectos
+- [ ] Configurar Docker Compose
+
+## Paso 2: Backend Base
+- [ ] Configurar Prisma Schema
+- [ ] Crear migraciones iniciales
+- [ ] Implementar middleware de autenticación JWT
+- [ ] Implementar middleware de validación Zod
+- [ ] Implementar middleware de manejo de errores
+
+## Paso 3: Auth System
+- [ ] POST /api/v1/auth/register
+- [ ] POST /api/v1/auth/login
+- [ ] GET /api/v1/auth/me
+- [ ] Tests de autenticación
+
+## Paso 4: Recipes CRUD
+- [ ] POST /api/v1/recipes
+- [ ] GET /api/v1/recipes/my-recipes
+- [ ] GET /api/v1/recipes/:id (CON FILTRO DE COSTOS)
+- [ ] PUT /api/v1/recipes/:id
+- [ ] DELETE /api/v1/recipes/:id
+- [ ] Tests de CRUD
+
+## Paso 5: Community & Favorites
+- [ ] GET /api/v1/recipes/community
+- [ ] POST /api/v1/favorites/:recipeId
+- [ ] DELETE /api/v1/favorites/:recipeId
+- [ ] GET /api/v1/favorites
+
+## Paso 6: Costs System
+- [ ] POST /api/v1/recipes/:id/costs
+- [ ] GET /api/v1/recipes/:id/costs (SOLO DUEÑO)
+- [ ] Test de privacidad de costos
+
+## Paso 7: OCR Básico
+- [ ] POST /api/v1/recipes/extract
+- [ ] Integración con Tesseract.js
+- [ ] Parseo de texto a JSON
+
+## Paso 8: Frontend Core
+- [ ] Configurar Vite + React + TypeScript
+- [ ] Configurar Tailwind CSS
+- [ ] Instalar shadcn/ui components
+- [ ] Crear Layout principal
+- [ ] Implementar Zustand stores
+- [ ] Configurar Axios
+
+## Paso 9: Auth UI
+- [ ] Página de Login
+- [ ] Página de Register
+- [ ] Protected Routes
+- [ ] Manejo de tokens (localStorage + state)
+
+## Paso 10: Recipes UI
+- [ ] Dashboard
+- [ ] Listado de Mis Recetas
+- [ ] Formulario de Crear Receta
+- [ ] Detalle de Receta (con/sin costos según propiedad)
+- [ ] Formulario de Edición
+
+## Paso 11: Community UI
+- [ ] Página de Comunidad
+- [ ] Sistema de favoritos (botón corazón)
+- [ ] Buscador
+
+## Paso 12: Costs UI
+- [ ] Panel de gestión de costos
+- [ ] Formulario de asignación de precios
+- [ ] Visualización de costo total y precio sugerido
+
+## Paso 13: PWA Setup
+- [ ] Configurar Service Worker con Workbox
+- [ ] Crear manifest.json
+- [ ] Configurar vite-plugin-pwa
+- [ ] Implementar IndexedDB con Dexie
+
+## Paso 14: Offline Functionality
+- [ ] Caché de recetas propias
+- [ ] Caché de favoritos
+- [ ] Queue de sincronización
+- [ ] Detección de online/offline
+
+## Paso 15: Polish & Testing
+- [ ] Manejo de errores UI
+- [ ] Loading states
+- [ ] Toasts/notificaciones
+- [ ] Responsive design
+- [ ] Tests frontend (mínimo 5)
+- [ ] Tests backend (mínimo 10)
+
+## Paso 16: Documentación
+- [ ] README principal con instrucciones de instalación
+- [ ] README backend
+- [ ] README frontend
+- [ ] Documentación de API (opcional: Swagger)
+
+## VALIDACIÓN FINAL
+
+Ejecuta estos comandos para verificar:
+
+```bash
+# Levantar todo
+docker-compose up
+
+# Backend debe estar en http://localhost:3000
+# Frontend debe estar en http://localhost:5173
+# PostgreSQL debe estar accesible
+
+# Tests backend
+cd backend
+npm test
+
+# Tests frontend
+cd frontend
+npm test
+
+# Build producción
+cd backend && npm run build
+cd frontend && npm run build
+CRITERIOS DE ÉXITO FINALES
+✅ Puedo registrarme, login y ver dashboard
+✅ Puedo crear recetas con ingredientes
+✅ Puedo asignar costos y ver precio sugerido
+✅ Otras personas NO ven mis costos
+✅ Puedo marcar favoritos
+✅ Funciona offline (recetas propias visibles sin internet)
+✅ Lighthouse PWA score > 90
+✅ Tests pasan con coverage > 60%
+✅ Docker Compose levanta todo correctamente
+
+IMPORTANTE: Si en algún momento tienes dudas técnicas o necesitas
+aclaración sobre una regla de negocio, pregúntame antes de continuar.
+
+NO OMITAS CÓDIGO: Genera archivos completos sin usar comentarios como
+"// ... resto del código". Cada archivo debe ser funcional y completo.
+
+PRIORIZA LA PRIVACIDAD DE COSTOS: Este es el requerimiento MÁS CRÍTICO
+del sistema. Revisa dos veces que los endpoints filtren correctamente.
+
+¿Estás listo para comenzar? Di "SÍ" y empezaré por la Fase 1.
+
+text
+
+
+---
+
+## 📦 RESUMEN DE DOCUMENTOS ENTREGABLES
+
+Has recibido:
+
+1. ✅ **PROMPT MAESTRO** - Instrucción completa para la IA
+2. ✅ **ESPECIFICACIÓN TÉCNICA** - Arquitectura, API, reglas de negocio
+3. ✅ **PRISMA SCHEMA** - Modelo de datos completo
+4. ✅ **ESTRUCTURA DE PROYECTO** - Carpetas y archivos
+5. ✅ **VALIDACIONES ZOD** - Schemas de validación
+6. ✅ **DOCKER COMPOSE** - Configuración de infraestructura
+7. ✅ **SCRIPTS NPM** - package.json con dependencias
+8. ✅ **CHECKLIST DE IMPLEMENTACIÓN** - Orden de desarrollo
+

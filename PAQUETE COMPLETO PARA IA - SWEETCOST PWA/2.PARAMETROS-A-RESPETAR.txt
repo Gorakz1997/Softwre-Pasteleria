@@ -1,0 +1,1916 @@
+# 📘 GUÍA DE PARÁMETROS Y ESTÁNDARES OBLIGATORIOS PARA AGENTES IA
+
+## 🎯 PROPÓSITO DE ESTE DOCUMENTO
+
+Este documento establece parámetros ESTRICTOS que todos los agentes de IA deben respetar al generar código para el proyecto SweetCost. **NO son sugerencias, son REGLAS OBLIGATORIAS**.
+
+---
+
+## ⚖️ PRINCIPIOS FUNDAMENTALES
+
+### 1. PROHIBICIONES ABSOLUTAS
+
+❌ **NUNCA hacer:**
+- Omitir código con comentarios como `// ... resto del código`
+- Usar `any` en TypeScript
+- Generar código sin validaciones
+- Crear endpoints sin autenticación donde se requiera
+- Exponer datos de costos a usuarios no autorizados
+- Hardcodear valores que deban estar en variables de entorno
+- Crear funciones de más de 50 líneas sin dividirlas
+- Ignorar manejo de errores
+
+✅ **SIEMPRE hacer:**
+- Código completo y funcional
+- Tipos estrictos en TypeScript
+- Validaciones con Zod en todos los endpoints
+- Manejo de errores con try-catch
+- Logs informativos en operaciones críticas
+- Comentarios solo en lógica compleja
+
+---
+
+## 📐 ESTÁNDARES DE CÓDIGO
+
+### 2.1 NOMENCLATURA OBLIGATORIA
+
+#### Variables y Funciones
+```typescript
+// ✅ CORRECTO - camelCase
+const userName = "Juan";
+const calculateTotalCost = () => {};
+const isAuthenticated = true;
+
+// ❌ INCORRECTO
+const UserName = "Juan";
+const calculate_total_cost = () => {};
+const is_authenticated = true;
+```
+
+#### Clases y Tipos
+```typescript
+// ✅ CORRECTO - PascalCase
+class RecipeService {}
+interface UserResponse {}
+type RecipeStatus = 'ACTIVE' | 'DELETED';
+
+// ❌ INCORRECTO
+class recipeService {}
+interface userResponse {}
+type recipe_status = 'ACTIVE' | 'DELETED';
+```
+
+#### Constantes y Enums
+```typescript
+// ✅ CORRECTO - UPPER_SNAKE_CASE para constantes
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const API_BASE_URL = process.env.API_URL;
+
+// ✅ CORRECTO - PascalCase para Enums
+enum UserRole {
+  PASTELERO = 'PASTELERO',
+  ADMINISTRADOR = 'ADMINISTRADOR'
+}
+
+// ❌ INCORRECTO
+const maxFileSize = 10 * 1024 * 1024;
+enum userRole { pastelero, administrador }
+```
+
+#### Archivos
+```bash
+# ✅ CORRECTO - kebab-case para archivos
+auth.service.ts
+recipe.controller.ts
+user.repository.ts
+create-recipe.validation.ts
+
+# ❌ INCORRECTO
+AuthService.ts
+recipeController.ts
+User_Repository.ts
+CreateRecipeValidation.ts
+```
+
+---
+
+### 2.2 TYPESCRIPT - REGLAS ESTRICTAS
+
+#### Tipos Obligatorios
+```typescript
+// ✅ CORRECTO - Tipos explícitos
+function calculateCost(
+  ingredients: Ingredient[],
+  margin: number
+): number {
+  return ingredients.reduce((sum, ing) => 
+    sum + (ing.cantidad * ing.precioUnitario), 0
+  ) * (1 + margin / 100);
+}
+
+interface ApiResponse<T> {
+  success: boolean;
+  data?: T;
+  error?: ErrorDetails;
+}
+
+// ❌ INCORRECTO - Sin tipos
+function calculateCost(ingredients, margin) {
+  return ingredients.reduce((sum, ing) => 
+    sum + (ing.cantidad * ing.precioUnitario), 0
+  ) * (1 + margin / 100);
+}
+```
+
+#### Prohibición de `any`
+```typescript
+// ✅ CORRECTO - Tipos específicos o unknown
+function processData(data: unknown): Recipe {
+  const validatedData = RecipeSchema.parse(data);
+  return validatedData;
+}
+
+// ❌ INCORRECTO - Uso de any
+function processData(data: any): any {
+  return data;
+}
+```
+
+#### Nullish Checks Obligatorios
+```typescript
+// ✅ CORRECTO - Verificación de nulls
+const totalCost = recipe.costoReceta?.costoTotal ?? 0;
+
+if (!user) {
+  throw new UnauthorizedError('Usuario no autenticado');
+}
+
+// ❌ INCORRECTO - Sin verificación
+const totalCost = recipe.costoReceta.costoTotal; // ¡Puede ser undefined!
+```
+
+---
+
+### 2.3 ESTRUCTURA DE FUNCIONES
+
+#### Máximo 50 Líneas por Función
+```typescript
+// ✅ CORRECTO - Función dividida
+async function createRecipe(data: CreateRecipeDTO, userId: string) {
+  const validatedData = validateRecipeData(data);
+  const recipe = await saveRecipe(validatedData, userId);
+  await saveIngredients(recipe.id, data.ingredientes);
+  return recipe;
+}
+
+function validateRecipeData(data: CreateRecipeDTO) {
+  return RecipeSchema.parse(data);
+}
+
+async function saveRecipe(data: ValidatedRecipe, userId: string) {
+  return prisma.receta.create({
+    data: { ...data, idUsuario: userId }
+  });
+}
+
+// ❌ INCORRECTO - Función monolítica de 100+ líneas
+async function createRecipe(data: any, userId: string) {
+  // Validación manual de 20 líneas
+  // Lógica de guardado de 30 líneas
+  // Procesamiento de ingredientes de 25 líneas
+  // Cálculo de costos de 15 líneas
+  // Notificaciones de 10 líneas
+  // ... (100+ líneas totales)
+}
+```
+
+#### Single Responsibility Principle
+```typescript
+// ✅ CORRECTO - Una responsabilidad por función
+function calculateRecipeCost(ingredients: Ingredient[]): number {
+  return ingredients.reduce((sum, ing) => 
+    sum + (ing.cantidad * (ing.precioUnitario || 0)), 0
+  );
+}
+
+function calculateSuggestedPrice(cost: number, margin: number): number {
+  return cost * (1 + margin / 100);
+}
+
+// ❌ INCORRECTO - Múltiples responsabilidades
+function calculateEverything(recipe: Recipe): RecipeWithCosts {
+  // Calcula costos
+  // Actualiza base de datos
+  // Envía notificaciones
+  // Genera reportes
+  // ... (hace demasiado)
+}
+```
+
+---
+
+### 2.4 MANEJO DE ERRORES OBLIGATORIO
+
+#### Try-Catch en Operaciones Asíncronas
+```typescript
+// ✅ CORRECTO - Manejo completo de errores
+async function getRecipe(id: string, userId: string): Promise<Recipe> {
+  try {
+    const recipe = await prisma.receta.findUnique({
+      where: { id },
+      include: { ingredientes: true, costoReceta: true }
+    });
+
+    if (!recipe) {
+      throw new NotFoundError('Receta no encontrada');
+    }
+
+    return filterPrivateData(recipe, userId);
+  } catch (error) {
+    if (error instanceof NotFoundError) {
+      throw error;
+    }
+    logger.error('Error al obtener receta:', error);
+    throw new InternalServerError('Error al procesar la solicitud');
+  }
+}
+
+// ❌ INCORRECTO - Sin manejo de errores
+async function getRecipe(id: string): Promise<Recipe> {
+  const recipe = await prisma.receta.findUnique({ where: { id } });
+  return recipe; // ¡Puede ser null!
+}
+```
+
+#### Tipos de Errores Personalizados
+```typescript
+// ✅ CORRECTO - Errores tipados
+export class NotFoundError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'NotFoundError';
+  }
+}
+
+export class UnauthorizedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'UnauthorizedError';
+  }
+}
+
+export class ValidationError extends Error {
+  constructor(
+    message: string,
+    public details: z.ZodIssue[]
+  ) {
+    super(message);
+    this.name = 'ValidationError';
+  }
+}
+
+// Uso
+if (!recipe) {
+  throw new NotFoundError('Receta no encontrada');
+}
+```
+
+---
+
+## 🔒 SEGURIDAD - REGLAS CRÍTICAS
+
+### 3.1 AUTENTICACIÓN Y AUTORIZACIÓN
+
+#### Middleware de Autenticación OBLIGATORIO
+```typescript
+// ✅ CORRECTO - Middleware aplicado
+// backend/src/routes/recipes.routes.ts
+import { authenticate } from '../middleware/auth.middleware';
+
+router.post('/recipes', authenticate, createRecipe);
+router.get('/recipes/my-recipes', authenticate, getMyRecipes);
+router.put('/recipes/:id', authenticate, updateRecipe);
+router.delete('/recipes/:id', authenticate, deleteRecipe);
+
+// ❌ INCORRECTO - Rutas sin autenticación
+router.post('/recipes', createRecipe); // ¡CUALQUIERA puede crear!
+router.delete('/recipes/:id', deleteRecipe); // ¡CUALQUIERA puede borrar!
+```
+
+#### Verificación de Propiedad
+```typescript
+// ✅ CORRECTO - Verificar que el usuario sea dueño
+async function updateRecipe(req: AuthRequest, res: Response) {
+  const { id } = req.params;
+  const userId = req.user!.id;
+
+  const recipe = await prisma.receta.findUnique({ where: { id } });
+
+  if (!recipe) {
+    throw new NotFoundError('Receta no encontrada');
+  }
+
+  if (recipe.idUsuario !== userId) {
+    throw new ForbiddenError('No tienes permisos para editar esta receta');
+  }
+
+  // Continuar con actualización...
+}
+
+// ❌ INCORRECTO - Sin verificación de propiedad
+async function updateRecipe(req: Request, res: Response) {
+  const { id } = req.params;
+  // Actualiza sin verificar si el usuario es el dueño
+  await prisma.receta.update({ where: { id }, data: req.body });
+}
+```
+
+---
+
+### 3.2 PRIVACIDAD DE COSTOS - REGLA CRÍTICA
+
+#### Filtrado OBLIGATORIO de Datos Privados
+```typescript
+// ✅ CORRECTO - Filtrado de costos según propiedad
+function filterRecipeData(
+  recipe: RecipeWithCosts,
+  currentUserId: string
+): RecipeResponse {
+  const isOwner = recipe.idUsuario === currentUserId;
+
+  return {
+    id: recipe.id,
+    nombre: recipe.nombre,
+    pasos: recipe.pasos,
+    visibilidad: recipe.visibilidad,
+    autor: {
+      id: recipe.usuario.id,
+      nombreUsuario: recipe.usuario.nombreUsuario
+    },
+    ingredientes: recipe.ingredientes.map(ing => ({
+      id: ing.id,
+      nombre: ing.nombre,
+      cantidad: ing.cantidad,
+      unidad: ing.unidad,
+      // ⚠️ CRÍTICO: Solo mostrar precio si es dueño
+      precioUnitario: isOwner ? ing.precioUnitario : null
+    })),
+    // ⚠️ CRÍTICO: Solo incluir costos si es dueño
+    ...(isOwner && recipe.costoReceta && {
+      costoReceta: {
+        margenGanancia: recipe.costoReceta.margenGanancia,
+        costoTotal: recipe.costoReceta.costoTotal,
+        precioSugerido: recipe.costoReceta.precioSugerido
+      }
+    }),
+    esPropietario: isOwner
+  };
+}
+
+// ❌ INCORRECTO - Exponer todos los datos
+function getRecipeData(recipe: Recipe): RecipeResponse {
+  return recipe; // ¡Expone costos a todos!
+}
+```
+
+#### Validación en Endpoints de Costos
+```typescript
+// ✅ CORRECTO - Endpoint protegido
+router.get('/recipes/:id/costs', authenticate, async (req, res) => {
+  const { id } = req.params;
+  const userId = req.user!.id;
+
+  const recipe = await prisma.receta.findUnique({
+    where: { id },
+    include: { costoReceta: true }
+  });
+
+  if (!recipe) {
+    throw new NotFoundError('Receta no encontrada');
+  }
+
+  // ⚠️ VERIFICACIÓN CRÍTICA
+  if (recipe.idUsuario !== userId) {
+    throw new ForbiddenError('No tienes permisos para ver los costos de esta receta');
+  }
+
+  return res.json({
+    success: true,
+    data: recipe.costoReceta
+  });
+});
+
+// ❌ INCORRECTO - Sin verificación
+router.get('/recipes/:id/costs', async (req, res) => {
+  const costs = await prisma.costoReceta.findUnique({
+    where: { idReceta: req.params.id }
+  });
+  return res.json(costs); // ¡Cualquiera puede ver costos!
+});
+```
+
+---
+
+### 3.3 VALIDACIÓN DE DATOS
+
+#### Validación con Zod OBLIGATORIA
+```typescript
+// ✅ CORRECTO - Validación antes de procesar
+import { z } from 'zod';
+
+const CreateRecipeSchema = z.object({
+  nombre: z.string().min(3).max(255),
+  pasos: z.string().min(10),
+  visibilidad: z.enum(['PUBLICA', 'PRIVADA']),
+  ingredientes: z.array(
+    z.object({
+      nombre: z.string().min(2),
+      cantidad: z.number().positive(),
+      unidad: z.enum(['GRAMOS', 'KILOGRAMOS', /* ... */])
+    })
+  ).min(1)
+});
+
+async function createRecipe(req: Request, res: Response) {
+  try {
+    const validatedData = CreateRecipeSchema.parse(req.body);
+    // Continuar con lógica...
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      throw new ValidationError('Datos inválidos', error.issues);
+    }
+  }
+}
+
+// ❌ INCORRECTO - Sin validación
+async function createRecipe(req: Request, res: Response) {
+  const recipe = await prisma.receta.create({
+    data: req.body // ¡Acepta cualquier cosa!
+  });
+}
+```
+
+#### Sanitización de Inputs
+```typescript
+// ✅ CORRECTO - Sanitizar antes de guardar
+import validator from 'validator';
+
+function sanitizeRecipeData(data: CreateRecipeDTO): SanitizedRecipe {
+  return {
+    nombre: validator.escape(data.nombre.trim()),
+    pasos: validator.escape(data.pasos.trim()),
+    ingredientes: data.ingredientes.map(ing => ({
+      nombre: validator.escape(ing.nombre.trim()),
+      cantidad: Number(ing.cantidad),
+      unidad: ing.unidad
+    }))
+  };
+}
+
+// ❌ INCORRECTO - Usar datos directamente
+function createRecipe(data: any) {
+  return prisma.receta.create({
+    data // Vulnerable a XSS
+  });
+}
+```
+
+---
+
+## 📋 FORMATO DE RESPUESTAS API
+
+### 4.1 ESTRUCTURA ESTÁNDAR OBLIGATORIA
+
+#### Respuestas Exitosas
+```typescript
+// ✅ CORRECTO - Formato estandarizado
+interface SuccessResponse<T> {
+  success: true;
+  data: T;
+  meta?: {
+    total?: number;
+    page?: number;
+    limit?: number;
+    totalPages?: number;
+  };
+}
+
+// Ejemplo de uso
+return res.status(200).json({
+  success: true,
+  data: {
+    id: 'uuid',
+    nombre: 'Torta de Chocolate',
+    // ...
+  }
+});
+
+// Con paginación
+return res.status(200).json({
+  success: true,
+  data: recipes,
+  meta: {
+    total: 45,
+    page: 2,
+    limit: 20,
+    totalPages: 3
+  }
+});
+
+// ❌ INCORRECTO - Formato inconsistente
+return res.json(recipe); // Sin wrapper
+return res.json({ recipe }); // Formato diferente
+return res.json({ ok: true, result: recipe }); // Nombres inconsistentes
+```
+
+#### Respuestas de Error
+```typescript
+// ✅ CORRECTO - Formato estandarizado
+interface ErrorResponse {
+  success: false;
+  error: {
+    code: string;
+    message: string;
+    details?: any[];
+  };
+}
+
+// Ejemplo de uso
+return res.status(400).json({
+  success: false,
+  error: {
+    code: 'VALIDATION_ERROR',
+    message: 'Datos inválidos',
+    details: [
+      { field: 'email', message: 'Email ya está registrado' },
+      { field: 'password', message: 'Debe tener al menos 8 caracteres' }
+    ]
+  }
+});
+
+// ❌ INCORRECTO - Formato inconsistente
+return res.status(400).json({ error: 'Bad request' });
+return res.status(400).send('Invalid data');
+throw new Error('Something went wrong'); // Sin capturar
+```
+
+---
+
+### 4.2 CÓDIGOS HTTP OBLIGATORIOS
+
+#### Uso Correcto de Status Codes
+```typescript
+// ✅ CORRECTO - Códigos apropiados
+// 200 OK - Operación exitosa (GET, PUT)
+res.status(200).json({ success: true, data: recipe });
+
+// 201 Created - Recurso creado (POST)
+res.status(201).json({ success: true, data: newRecipe });
+
+// 204 No Content - Eliminación exitosa (DELETE)
+res.status(204).send();
+
+// 400 Bad Request - Datos inválidos
+res.status(400).json({
+  success: false,
+  error: { code: 'VALIDATION_ERROR', message: '...' }
+});
+
+// 401 Unauthorized - Token inválido/ausente
+res.status(401).json({
+  success: false,
+  error: { code: 'UNAUTHORIZED', message: 'Token inválido' }
+});
+
+// 403 Forbidden - Sin permisos
+res.status(403).json({
+  success: false,
+  error: { code: 'FORBIDDEN', message: 'No tienes permisos' }
+});
+
+// 404 Not Found - Recurso no existe
+res.status(404).json({
+  success: false,
+  error: { code: 'NOT_FOUND', message: 'Receta no encontrada' }
+});
+
+// 409 Conflict - Conflicto (ej: email duplicado)
+res.status(409).json({
+  success: false,
+  error: { code: 'CONFLICT', message: 'Email ya está registrado' }
+});
+
+// 500 Internal Server Error - Error del servidor
+res.status(500).json({
+  success: false,
+  error: { code: 'INTERNAL_ERROR', message: 'Error del servidor' }
+});
+
+// ❌ INCORRECTO - Códigos genéricos
+res.status(200).json({ error: 'Not found' }); // Debería ser 404
+res.status(500).json({ error: 'Invalid data' }); // Debería ser 400
+res.status(400).json({ message: 'Unauthorized' }); // Debería ser 401
+```
+
+---
+
+## 🗄️ BASE DE DATOS - REGLAS PRISMA
+
+### 5.1 QUERIES OBLIGATORIAS
+
+#### Includes Selectivos
+```typescript
+// ✅ CORRECTO - Solo incluir lo necesario
+const recipe = await prisma.receta.findUnique({
+  where: { id },
+  select: {
+    id: true,
+    nombre: true,
+    pasos: true,
+    visibilidad: true,
+    ingredientes: {
+      select: {
+        id: true,
+        nombre: true,
+        cantidad: true,
+        unidad: true,
+        precioUnitario: true // Filtrar después según usuario
+      }
+    },
+    usuario: {
+      select: {
+        id: true,
+        nombreUsuario: true
+      }
+    }
+  }
+});
+
+// ❌ INCORRECTO - Traer todo
+const recipe = await prisma.receta.findUnique({
+  where: { id },
+  include: {
+    ingredientes: true, // Trae todos los campos
+    costoReceta: true,
+    favoritos: true,
+    reportes: true,
+    usuario: true // Incluye contraseña hash
+  }
+});
+```
+
+#### Paginación OBLIGATORIA en Listados
+```typescript
+// ✅ CORRECTO - Con paginación
+async function getRecipes(page = 1, limit = 20) {
+  const skip = (page - 1) * limit;
+  
+  const [recipes, total] = await Promise.all([
+    prisma.receta.findMany({
+      skip,
+      take: limit,
+      orderBy: { fechaCreacion: 'desc' }
+    }),
+    prisma.receta.count()
+  ]);
+
+  return {
+    data: recipes,
+    meta: {
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit)
+    }
+  };
+}
+
+// ❌ INCORRECTO - Sin paginación
+async function getRecipes() {
+  return prisma.receta.findMany(); // ¡Puede traer miles de registros!
+}
+```
+
+#### Transacciones para Operaciones Múltiples
+```typescript
+// ✅ CORRECTO - Usar transacciones
+async function createRecipeWithIngredients(
+  recipeData: CreateRecipeDTO,
+  userId: string
+) {
+  return await prisma.$transaction(async (tx) => {
+    // 1. Crear receta
+    const recipe = await tx.receta.create({
+      data: {
+        nombre: recipeData.nombre,
+        pasos: recipeData.pasos,
+        idUsuario: userId
+      }
+    });
+
+    // 2. Crear ingredientes
+    await tx.ingrediente.createMany({
+      data: recipeData.ingredientes.map(ing => ({
+        ...ing,
+        idReceta: recipe.id
+      }))
+    });
+
+    // 3. Crear registro de costos
+    await tx.costoReceta.create({
+      data: {
+        idReceta: recipe.id,
+        margenGanancia: 35
+      }
+    });
+
+    return recipe;
+  });
+}
+
+// ❌ INCORRECTO - Sin transacción
+async function createRecipeWithIngredients(data: any, userId: string) {
+  const recipe = await prisma.receta.create({...});
+  // Si falla aquí, la receta quedó creada pero sin ingredientes
+  await prisma.ingrediente.createMany({...});
+}
+```
+
+---
+
+### 5.2 MIGRACIONES Y SEEDS
+
+#### Nombrado de Migraciones
+```bash
+# ✅ CORRECTO - Nombres descriptivos
+npx prisma migrate dev --name add_user_table
+npx prisma migrate dev --name add_recipe_visibility_field
+npx prisma migrate dev --name create_favorites_table
+
+# ❌ INCORRECTO - Nombres genéricos
+npx prisma migrate dev --name migration1
+npx prisma migrate dev --name update
+npx prisma migrate dev --name fix
+```
+
+#### Seed de Datos de Prueba
+```typescript
+// ✅ CORRECTO - Seed con datos realistas
+// prisma/seed.ts
+import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcrypt';
+
+const prisma = new PrismaClient();
+
+async function main() {
+  // Limpiar base de datos
+  await prisma.favorito.deleteMany();
+  await prisma.ingrediente.deleteMany();
+  await prisma.costoReceta.deleteMany();
+  await prisma.receta.deleteMany();
+  await prisma.usuario.deleteMany();
+
+  // Crear usuarios de prueba
+  const hashedPassword = await bcrypt.hash('Test1234!', 10);
+
+  const user1 = await prisma.usuario.create({
+    data: {
+      email: 'juan@test.com',
+      contraseñaHash: hashedPassword,
+      nombreUsuario: 'Juan Pastelero',
+      estado: 'ACTIVO'
+    }
+  });
+
+  const user2 = await prisma.usuario.create({
+    data: {
+      email: 'maria@test.com',
+      contraseñaHash: hashedPassword,
+      nombreUsuario: 'María Repostera',
+      estado: 'ACTIVO'
+    }
+  });
+
+  // Crear recetas de prueba
+  const recipe1 = await prisma.receta.create({
+    data: {
+      nombre: 'Torta de Chocolate',
+      pasos: '1. Mezclar ingredientes secos\n2. Agregar huevos...',
+      visibilidad: 'PUBLICA',
+      idUsuario: user1.id,
+      ingredientes: {
+        createMany: {
+          data: [
+            { nombre: 'Harina', cantidad: 250, unidad: 'GRAMOS', precioUnitario: 1.50 },
+            { nombre: 'Azúcar', cantidad: 200, unidad: 'GRAMOS', precioUnitario: 0.80 },
+            { nombre: 'Cacao', cantidad: 50, unidad: 'GRAMOS', precioUnitario: 3.00 }
+          ]
+        }
+      }
+    }
+  });
+
+  // Crear costos
+  await prisma.costoReceta.create({
+    data: {
+      idReceta: recipe1.id,
+      margenGanancia: 40,
+      costoTotal: 515,
+      precioSugerido: 721
+    }
+  });
+
+  console.log('✅ Seed completado');
+}
+
+main()
+  .catch(console.error)
+  .finally(() => prisma.$disconnect());
+```
+
+---
+
+## 🎨 FRONTEND - REGLAS REACT
+
+### 6.1 COMPONENTES
+
+#### Estructura de Componentes
+```typescript
+// ✅ CORRECTO - Componente funcional tipado
+import { FC } from 'react';
+
+interface RecipeCardProps {
+  recipe: Recipe;
+  onFavorite?: (id: string) => void;
+  showCosts?: boolean;
+}
+
+export const RecipeCard: FC<RecipeCardProps> = ({
+  recipe,
+  onFavorite,
+  showCosts = false
+}) => {
+  return (
+    <div className="recipe-card">
+      <h3>{recipe.nombre}</h3>
+      {showCosts && recipe.esPropietario && (
+        <p>Costo: ${recipe.costoReceta?.costoTotal}</p>
+      )}
+      {onFavorite && (
+        <button onClick={() => onFavorite(recipe.id)}>
+          ♥
+        </button>
+      )}
+    </div>
+  );
+};
+
+// ❌ INCORRECTO - Sin tipos, props desestructuradas mal
+export function RecipeCard(props: any) {
+  return (
+    <div>
+      <h3>{props.recipe.nombre}</h3>
+      <p>{props.recipe.costoReceta.costoTotal}</p> {/* ¡Puede no existir! */}
+    </div>
+  );
+}
+```
+
+#### Hooks Personalizados
+```typescript
+// ✅ CORRECTO - Hook reutilizable
+import { useState, useEffect } from 'react';
+import { recipesService } from '../services/recipes.service';
+
+export function useRecipes() {
+  const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchRecipes() {
+      try {
+        setLoading(true);
+        const data = await recipesService.getMyRecipes();
+        setRecipes(data);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Error desconocido');
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchRecipes();
+  }, []);
+
+  return { recipes, loading, error };
+}
+
+// Uso
+function MyRecipesPage() {
+  const { recipes, loading, error } = useRecipes();
+
+  if (loading) return <Loading />;
+  if (error) return <Error message={error} />;
+
+  return <RecipeList recipes={recipes} />;
+}
+
+// ❌ INCORRECTO - Lógica repetida en cada componente
+function MyRecipesPage() {
+  const [recipes, setRecipes] = useState([]);
+
+  useEffect(() => {
+    fetch('/api/recipes').then(r => r.json()).then(setRecipes);
+  }, []);
+
+  return <div>{/* ... */}</div>;
+}
+```
+
+---
+
+### 6.2 ESTADO GLOBAL (ZUSTAND)
+
+#### Estructura de Store
+```typescript
+// ✅ CORRECTO - Store tipado y modular
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+
+interface User {
+  id: string;
+  email: string;
+  nombreUsuario: string;
+  rol: 'PASTELERO' | 'ADMINISTRADOR';
+}
+
+interface AuthState {
+  user: User | null;
+  token: string | null;
+  isAuthenticated: boolean;
+  
+  // Actions
+  login: (user: User, token: string) => void;
+  logout: () => void;
+  updateUser: (user: Partial<User>) => void;
+}
+
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
+      user: null,
+      token: null,
+      isAuthenticated: false,
+
+      login: (user, token) => set({
+        user,
+        token,
+        isAuthenticated: true
+      }),
+
+      logout: () => set({
+        user: null,
+        token: null,
+        isAuthenticated: false
+      }),
+
+      updateUser: (updatedUser) => set((state) => ({
+        user: state.user ? { ...state.user, ...updatedUser } : null
+      }))
+    }),
+    {
+      name: 'auth-storage',
+      partialize: (state) => ({
+        user: state.user,
+        token: state.token,
+        isAuthenticated: state.isAuthenticated
+      })
+    }
+  )
+);
+
+// ❌ INCORRECTO - Sin tipos, sin persistencia
+const useAuthStore = create((set: any) => ({
+  user: null,
+  login: (user: any) => set({ user }),
+  logout: () => set({ user: null })
+}));
+```
+
+---
+
+### 6.3 SERVICIOS API
+
+#### Axios Instance Configurado
+```typescript
+// ✅ CORRECTO - Instancia con interceptors
+import axios from 'axios';
+import { useAuthStore } from '../store/authStore';
+
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL,
+  timeout: 10000,
+  headers: {
+    'Content-Type': 'application/json'
+  }
+});
+
+// Interceptor para agregar token
+api.interceptors.request.use(
+  (config) => {
+    const token = useAuthStore.getState().token;
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Interceptor para manejar errores
+api.interceptors.response.use(
+  (response) => response.data,
+  (error) => {
+    if (error.response?.status === 401) {
+      useAuthStore.getState().logout();
+      window.location.href = '/login';
+    }
+    return Promise.reject(error.response?.data || error);
+  }
+);
+
+export default api;
+
+// ❌ INCORRECTO - Fetch sin configuración
+export function getRecipes() {
+  return fetch('http://localhost:3000/api/recipes')
+    .then(r => r.json());
+}
+```
+
+#### Servicio Tipado
+```typescript
+// ✅ CORRECTO - Servicio con tipos
+import api from './api';
+
+export interface CreateRecipeDTO {
+  nombre: string;
+  pasos: string;
+  visibilidad: 'PUBLICA' | 'PRIVADA';
+  ingredientes: {
+    nombre: string;
+    cantidad: number;
+    unidad: string;
+  }[];
+}
+
+export const recipesService = {
+  async getMyRecipes(page = 1, limit = 20): Promise<Recipe[]> {
+    const response = await api.get<ApiResponse<Recipe[]>>(
+      `/recipes/my-recipes?page=${page}&limit=${limit}`
+    );
+    return response.data;
+  },
+
+  async getRecipe(id: string): Promise<Recipe> {
+    const response = await api.get<ApiResponse<Recipe>>(`/recipes/${id}`);
+    return response.data;
+  },
+
+  async createRecipe(data: CreateRecipeDTO): Promise<Recipe> {
+    const response = await api.post<ApiResponse<Recipe>>('/recipes', data);
+    return response.data;
+  },
+
+  async updateRecipe(id: string, data: Partial<CreateRecipeDTO>): Promise<Recipe> {
+    const response = await api.put<ApiResponse<Recipe>>(`/recipes/${id}`, data);
+    return response.data;
+  },
+
+  async deleteRecipe(id: string): Promise<void> {
+    await api.delete(`/recipes/${id}`);
+  }
+};
+
+// ❌ INCORRECTO - Sin tipos, sin estructura
+export function getRecipes() {
+  return fetch('/api/recipes').then(r => r.json());
+}
+
+export function createRecipe(data: any) {
+  return fetch('/api/recipes', {
+    method: 'POST',
+    body: JSON.stringify(data)
+  }).then(r => r.json());
+}
+```
+
+---
+
+## 📱 PWA - REGLAS SERVICE WORKER
+
+### 7.1 CONFIGURACIÓN WORKBOX
+
+#### Estrategias de Caché Obligatorias
+```typescript
+// ✅ CORRECTO - Estrategias específicas por tipo de recurso
+import { precacheAndRoute } from 'workbox-precaching';
+import { registerRoute } from 'workbox-routing';
+import { NetworkFirst, CacheFirst, StaleWhileRevalidate } from 'workbox-strategies';
+import { ExpirationPlugin } from 'workbox-expiration';
+import { CacheableResponsePlugin } from 'workbox-cacheable-response';
+
+// Precache de app shell
+precacheAndRoute(self.__WB_MANIFEST);
+
+// API: Recetas (Network First)
+registerRoute(
+  ({ url }) => url.pathname.startsWith('/api/v1/recipes'),
+  new NetworkFirst({
+    cacheName: 'api-recipes',
+    plugins: [
+      new CacheableResponsePlugin({
+        statuses: [0, 200]
+      }),
+      new ExpirationPlugin({
+        maxEntries: 100,
+        maxAgeSeconds: 7 * 24 * 60 * 60 // 7 días
+      })
+    ]
+  })
+);
+
+// Imágenes (Cache First)
+registerRoute(
+  ({ request }) => request.destination === 'image',
+  new CacheFirst({
+    cacheName: 'images',
+    plugins: [
+      new ExpirationPlugin({
+        maxEntries: 60,
+        maxAgeSeconds: 30 * 24 * 60 * 60 // 30 días
+      })
+    ]
+  })
+);
+
+// Estilos y scripts (Stale While Revalidate)
+registerRoute(
+  ({ request }) => 
+    request.destination === 'style' || 
+    request.destination === 'script',
+  new StaleWhileRevalidate({
+    cacheName: 'static-resources'
+  })
+);
+
+// ❌ INCORRECTO - Sin estrategias definidas
+self.addEventListener('fetch', (event) => {
+  event.respondWith(
+    caches.match(event.request).then(response => {
+      return response || fetch(event.request);
+    })
+  );
+});
+```
+
+---
+
+### 7.2 INDEXEDDB (DEXIE.JS)
+
+#### Estructura de Base de Datos
+```typescript
+// ✅ CORRECTO - Schema tipado
+import Dexie, { Table } from 'dexie';
+
+export interface OfflineRecipe {
+  id: string;
+  nombre: string;
+  pasos: string;
+  ingredientes: Ingredient[];
+  fechaCreacion: string;
+  syncStatus: 'synced' | 'pending' | 'offline-created';
+  lastModified: number;
+}
+
+export interface SyncAction {
+  id: string;
+  type: 'CREATE' | 'UPDATE' | 'DELETE';
+  resource: 'recipe' | 'favorite' | 'cost';
+  payload: any;
+  timestamp: number;
+  retries: number;
+}
+
+class SweetCostDB extends Dexie {
+  recipes!: Table<OfflineRecipe, string>;
+  favorites!: Table<OfflineRecipe, string>;
+  syncQueue!: Table<SyncAction, string>;
+
+  constructor() {
+    super('SweetCostDB');
+    
+    this.version(1).stores({
+      recipes: 'id, nombre, syncStatus, lastModified',
+      favorites: 'id, nombre',
+      syncQueue: 'id, timestamp, type, retries'
+    });
+  }
+}
+
+export const db = new SweetCostDB();
+
+// Funciones helper
+export async function saveRecipeOffline(recipe: Recipe) {
+  await db.recipes.put({
+    ...recipe,
+    syncStatus: 'synced',
+    lastModified: Date.now()
+  });
+}
+
+export async function queueSyncAction(action: Omit<SyncAction, 'id' | 'timestamp' | 'retries'>) {
+  await db.syncQueue.add({
+    ...action,
+    id: crypto.randomUUID(),
+    timestamp: Date.now(),
+    retries: 0
+  });
+}
+
+// ❌ INCORRECTO - Sin tipado, sin índices
+const db = new Dexie('SweetCostDB');
+db.version(1).stores({
+  recipes: 'id',
+  favorites: 'id'
+});
+```
+
+#### Sincronización Offline-Online
+```typescript
+// ✅ CORRECTO - Sistema de sincronización robusto
+export async function syncOfflineData() {
+  const actions = await db.syncQueue.toArray();
+  
+  for (const action of actions) {
+    try {
+      await processSyncAction(action);
+      await db.syncQueue.delete(action.id);
+      console.log(`✅ Acción sincronizada: ${action.type} ${action.resource}`);
+    } catch (error) {
+      console.error(`❌ Error al sincronizar:`, error);
+      
+      // Reintentar hasta 3 veces
+      if (action.retries < 3) {
+        await db.syncQueue.update(action.id, {
+          retries: action.retries + 1
+        });
+      } else {
+        // Marcar como fallida
+        console.error(`❌ Acción descartada después de 3 intentos:`, action);
+        await db.syncQueue.delete(action.id);
+      }
+    }
+  }
+}
+
+async function processSyncAction(action: SyncAction) {
+  switch (action.type) {
+    case 'CREATE':
+      if (action.resource === 'recipe') {
+        await api.post('/recipes', action.payload);
+      }
+      break;
+    case 'UPDATE':
+      if (action.resource === 'recipe') {
+        await api.put(`/recipes/${action.payload.id}`, action.payload);
+      }
+      break;
+    case 'DELETE':
+      if (action.resource === 'recipe') {
+        await api.delete(`/recipes/${action.payload.id}`);
+      }
+      break;
+  }
+}
+
+// Listener para sincronizar al reconectar
+window.addEventListener('online', () => {
+  console.log('🌐 Conexión restaurada. Sincronizando...');
+  syncOfflineData();
+});
+
+// ❌ INCORRECTO - Sin manejo de errores ni reintentos
+window.addEventListener('online', async () => {
+  const actions = await db.syncQueue.toArray();
+  for (const action of actions) {
+    await fetch('/api/sync', { body: JSON.stringify(action) });
+    await db.syncQueue.delete(action.id);
+  }
+});
+```
+
+---
+
+## 🧪 TESTING - REGLAS OBLIGATORIAS
+
+### 8.1 TESTS BACKEND
+
+#### Estructura de Tests
+```typescript
+// ✅ CORRECTO - Test completo con setup y teardown
+import request from 'supertest';
+import { app } from '../src/app';
+import { prisma } from '../src/config/database';
+import bcrypt from 'bcrypt';
+
+describe('POST /api/v1/auth/register', () => {
+  // Limpiar antes de cada test
+  beforeEach(async () => {
+    await prisma.usuario.deleteMany();
+  });
+
+  // Cerrar conexión después de todos los tests
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
+
+  it('debe registrar un nuevo usuario correctamente', async () => {
+    const response = await request(app)
+      .post('/api/v1/auth/register')
+      .send({
+        email: 'test@example.com',
+        password: 'Test1234!',
+        confirmPassword: 'Test1234!',
+        nombreUsuario: 'Test User'
+      });
+
+    expect(response.status).toBe(201);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.user.email).toBe('test@example.com');
+    expect(response.body.data.token).toBeDefined();
+
+    // Verificar que se guardó en la BD
+    const user = await prisma.usuario.findUnique({
+      where: { email: 'test@example.com' }
+    });
+    expect(user).toBeDefined();
+    expect(user!.nombreUsuario).toBe('Test User');
+  });
+
+  it('debe rechazar email duplicado', async () => {
+    // Crear usuario primero
+    const hashedPassword = await bcrypt.hash('Test1234!', 10);
+    await prisma.usuario.create({
+      data: {
+        email: 'test@example.com',
+        contraseñaHash: hashedPassword
+      }
+    });
+
+    // Intentar registrar con mismo email
+    const response = await request(app)
+      .post('/api/v1/auth/register')
+      .send({
+        email: 'test@example.com',
+        password: 'Test1234!',
+        confirmPassword: 'Test1234!'
+      });
+
+    expect(response.status).toBe(409);
+    expect(response.body.success).toBe(false);
+    expect(response.body.error.code).toBe('CONFLICT');
+  });
+
+  it('debe validar formato de email', async () => {
+    const response = await request(app)
+      .post('/api/v1/auth/register')
+      .send({
+        email: 'invalid-email',
+        password: 'Test1234!',
+        confirmPassword: 'Test1234!'
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('debe validar fortaleza de contraseña', async () => {
+    const response = await request(app)
+      .post('/api/v1/auth/register')
+      .send({
+        email: 'test@example.com',
+        password: 'weak',
+        confirmPassword: 'weak'
+      });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details).toContainEqual(
+      expect.objectContaining({
+        field: 'password'
+      })
+    );
+  });
+});
+
+// ❌ INCORRECTO - Test incompleto
+describe('Register', () => {
+  it('works', async () => {
+    const res = await request(app).post('/register').send({
+      email: 'test@test.com',
+      password: '123'
+    });
+    expect(res.status).toBe(201);
+  });
+});
+```
+
+#### Test de Privacidad de Costos
+```typescript
+// ✅ CORRECTO - Test crítico de seguridad
+describe('GET /api/v1/recipes/:id - Privacy', () => {
+  let owner: any;
+  let otherUser: any;
+  let recipe: any;
+
+  beforeEach(async () => {
+    // Crear usuarios
+    owner = await createTestUser('owner@test.com', 'Owner');
+    otherUser = await createTestUser('other@test.com', 'Other');
+
+    // Crear receta pública con costos
+    recipe = await prisma.receta.create({
+      data: {
+        nombre: 'Test Recipe',
+        pasos: 'Test steps',
+        visibilidad: 'PUBLICA',
+        idUsuario: owner.id,
+        ingredientes: {
+          create: [
+            {
+              nombre: 'Harina',
+              cantidad: 100,
+              unidad: 'GRAMOS',
+              precioUnitario: 1.50 // ⚠️ Dato sensible
+            }
+          ]
+        },
+        costoReceta: {
+          create: {
+            margenGanancia: 40,
+            costoTotal: 150,
+            precioSugerido: 210
+          }
+        }
+      }
+    });
+  });
+
+  it('debe mostrar costos al dueño', async () => {
+    const response = await request(app)
+      .get(`/api/v1/recipes/${recipe.id}`)
+      .set('Authorization', `Bearer ${owner.token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.ingredientes[0].precioUnitario).toBe(1.50);
+    expect(response.body.data.costoReceta).toBeDefined();
+    expect(response.body.data.costoReceta.costoTotal).toBe(150);
+    expect(response.body.data.esPropietario).toBe(true);
+  });
+
+  it('debe ocultar costos a otros usuarios', async () => {
+    const response = await request(app)
+      .get(`/api/v1/recipes/${recipe.id}`)
+      .set('Authorization', `Bearer ${otherUser.token}`);
+
+    expect(response.status).toBe(200);
+    // ⚠️ VERIFICACIÓN CRÍTICA
+    expect(response.body.data.ingredientes[0].precioUnitario).toBeNull();
+    expect(response.body.data.costoReceta).toBeUndefined();
+    expect(response.body.data.esPropietario).toBe(false);
+  });
+
+  it('debe ocultar costos a usuarios no autenticados', async () => {
+    const response = await request(app)
+      .get(`/api/v1/recipes/${recipe.id}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.ingredientes[0].precioUnitario).toBeNull();
+    expect(response.body.data.costoReceta).toBeUndefined();
+  });
+});
+```
+
+---
+
+### 8.2 TESTS FRONTEND
+
+#### Test de Componente
+```typescript
+// ✅ CORRECTO - Test completo de componente
+import { render, screen, fireEvent } from '@testing-library/react';
+import { RecipeCard } from './RecipeCard';
+import { vi } from 'vitest';
+
+describe('RecipeCard', () => {
+  const mockRecipe = {
+    id: '1',
+    nombre: 'Torta de Chocolate',
+    pasos: 'Test steps',
+    visibilidad: 'PUBLICA' as const,
+    autor: { nombreUsuario: 'Juan' },
+    esPropietario: false
+  };
+
+  it('debe renderizar información básica', () => {
+    render(<RecipeCard recipe={mockRecipe} />);
+
+    expect(screen.getByText('Torta de Chocolate')).toBeInTheDocument();
+    expect(screen.getByText('Juan')).toBeInTheDocument();
+  });
+
+  it('debe ocultar costos si no es propietario', () => {
+    const recipeWithCosts = {
+      ...mockRecipe,
+      esPropietario: false,
+      costoReceta: {
+        costoTotal: 500,
+        precioSugerido: 700
+      }
+    };
+
+    render(<RecipeCard recipe={recipeWithCosts} showCosts />);
+
+    expect(screen.queryByText(/Costo:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\$500/)).not.toBeInTheDocument();
+  });
+
+  it('debe mostrar costos si es propietario', () => {
+    const recipeWithCosts = {
+      ...mockRecipe,
+      esPropietario: true,
+      costoReceta: {
+        costoTotal: 500,
+        precioSugerido: 700
+      }
+    };
+
+    render(<RecipeCard recipe={recipeWithCosts} showCosts />);
+
+    expect(screen.getByText(/Costo:/)).toBeInTheDocument();
+    expect(screen.getByText(/\$500/)).toBeInTheDocument();
+  });
+
+  it('debe llamar onFavorite al hacer clic', () => {
+    const onFavorite = vi.fn();
+
+    render(<RecipeCard recipe={mockRecipe} onFavorite={onFavorite} />);
+
+    const favoriteButton = screen.getByRole('button', { name: /♥/ });
+    fireEvent.click(favoriteButton);
+
+    expect(onFavorite).toHaveBeenCalledWith('1');
+  });
+});
+
+// ❌ INCORRECTO - Test superficial
+describe('RecipeCard', () => {
+  it('renders', () => {
+    render(<RecipeCard recipe={{}} />);
+    expect(screen.getByText('Torta')).toBeInTheDocument();
+  });
+});
+```
+
+---
+
+## 📝 DOCUMENTACIÓN OBLIGATORIA
+
+### 9.1 COMENTARIOS EN CÓDIGO
+
+#### Cuándo Comentar
+```typescript
+// ✅ CORRECTO - Comentar lógica compleja de negocio
+function calculateSuggestedPrice(cost: number, margin: number): number {
+  // Aplicar margen de ganancia sobre el costo base
+  // Fórmula: Precio = Costo × (1 + Margen/100)
+  // Ejemplo: Si costo = 100 y margen = 40%, entonces precio = 100 × 1.4 = 140
+  return cost * (1 + margin / 100);
+}
+
+// ✅ CORRECTO - Explicar decisiones no obvias
+async function filterRecipeData(recipe: Recipe, userId: string) {
+  // Filtrar costos según propiedad para cumplir con privacidad de datos
+  // Requisito crítico: RF16 - Los costos solo deben ser visibles para el dueño
+  const isOwner = recipe.idUsuario === userId;
+  
+  return {
+    ...recipe,
+    ingredientes: recipe.ingredientes.map(ing => ({
+      ...ing,
+      precioUnitario: isOwner ? ing.precioUnitario : null
+    })),
+    ...(isOwner && { costoReceta: recipe.costoReceta })
+  };
+}
+
+// ❌ INCORRECTO - Comentar lo obvio
+// Crear un usuario
+const user = await prisma.usuario.create({ data });
+
+// Sumar dos números
+const sum = a + b;
+
+// Retornar el resultado
+return result;
+```
+
+#### JSDoc para Funciones Públicas
+```typescript
+// ✅ CORRECTO - JSDoc en funciones de servicio
+/**
+ * Crea una nueva receta con ingredientes asociados.
+ * 
+ * @param data - Datos de la receta (nombre, pasos, ingredientes)
+ * @param userId - ID del usuario propietario
+ * @returns Receta creada con todos sus datos
+ * @throws ValidationError si los datos son inválidos
+ * @throws UnauthorizedError si el usuario no está autenticado
+ * 
+ * @example
+ * const recipe = await createRecipe({
+ *   nombre: 'Torta',
+ *   pasos: '1. Mezclar...',
+ *   ingredientes: [...]
+ * }, 'user-uuid');
+ */
+export async function createRecipe(
+  data: CreateRecipeDTO,
+  userId: string
+): Promise<Recipe> {
+  // Implementación...
+}
+
+// ❌ INCORRECTO - Sin documentación
+export async function createRecipe(data: any, userId: string) {
+  // Implementación...
+}
+```
+
+---
+
+### 9.2 README OBLIGATORIO
+
+#### Estructura de README
+```markdown
+# ✅ CORRECTO - README completo
+
+# SweetCost
+
+Plataforma colaborativa de gestión de recetas de pastelería con cálculo automático de costos.
+
+## 🚀 Características
+
+- ✅ Gestión de recetas con ingredientes
+- ✅ Cálculo automático de costos
+- ✅ Precio de venta sugerido por margen de ganancia
+- ✅ Extracción de recetas desde PDF/fotos (OCR)
+- ✅ Comunidad colaborativa con privacidad de costos
+- ✅ PWA con funcionalidad offline
+
+## 🛠️ Stack Tecnológico
+
+### Frontend
+- React 18 + TypeScript
+- Vite
+- Tailwind CSS + shadcn/ui
+- Zustand (estado global)
+- Workbox (PWA)
+
+### Backend
+- Node.js 20 + TypeScript
+- Express.js
+- Prisma ORM
+- PostgreSQL 15
+- JWT Authentication
+
+## 📦 Instalación
+
+### Prerrequisitos
+- Node.js 20+
+- Docker y Docker Compose
+
+### Pasos
+
+1. Clonar repositorio
+```bash
+git clone https://github.com/tu-usuario/sweetcost.git
+cd sweetcost
+```
+
+2. Configurar variables de entorno
+```bash
+# Backend
+cp backend/.env.example backend/.env
+
+# Frontend
+cp frontend/.env.example frontend/.env
+```
+
+3. Levantar con Docker Compose
+```bash
+docker-compose up
+```
+
+4. Ejecutar migraciones
+```bash
+cd backend
+npm run prisma:migrate
+npm run prisma:seed
+```
+
+5. Acceder a la aplicación
+- Frontend: http://localhost:5173
+- Backend: http://localhost:3000
+- Minio (Storage): http://localhost:9001
+
+## 🧪 Testing
+
+```bash
+# Backend
+cd backend
+npm test
+
+# Frontend
+cd frontend
+npm test
+```
+
+## 📚 Documentación
+
+- [Guía de API](docs/API.md)
+- [Arquitectura](docs/ARCHITECTURE.md)
+- [Guía de Contribución](CONTRIBUTING.md)
+
+## 📄 Licencia
+
+MIT
+
+---
+
+# ❌ INCORRECTO - README mínimo
+
+# SweetCost
+
+App de recetas.
+
+## Instalación
+
+```bash
+npm install
+npm start
+```
+```
+
+---
+
+## ✅ CHECKLIST FINAL DE VALIDACIÓN
+
+Antes de considerar una tarea completada, verificar:
+
+### Código
+- [ ] Sin errores de TypeScript
+- [ ] Sin uso de `any`
+- [ ] Todas las funciones tipadas
+- [ ] Sin código comentado sin usar
+- [ ] Máximo 50 líneas por función
+- [ ] Nomenclatura consistente (camelCase, PascalCase)
+
+### Backend
+- [ ] Todas las rutas protegidas tienen middleware `authenticate`
+- [ ] Todas las rutas validan datos con Zod
+- [ ] Todos los endpoints retornan formato estándar
+- [ ] Códigos HTTP correctos
+- [ ] Manejo de errores con try-catch
+- [ ] Filtrado de costos según propiedad ⚠️ CRÍTICO
+
+### Frontend
+- [ ] Componentes tipados con interfaces
+- [ ] Hooks personalizados para lógica reutilizable
+- [ ] Manejo de estados de loading y error
+- [ ] Responsive (mobile y desktop)
+- [ ] Accesibilidad básica (alt, aria-labels)
+
+### Testing
+- [ ] Al menos 60% de coverage
+- [ ] Tests de autenticación
+- [ ] Tests de CRUD de recetas
+- [ ] Test de privacidad de costos ⚠️ CRÍTICO
+- [ ] Tests de componentes críticos
+
+### PWA
+- [ ] Service Worker registrado
+- [ ] Manifest.json válido
+- [ ] Funciona offline (recetas propias)
+- [ ] Lighthouse PWA score > 90
+
+### Documentación
+- [ ] README con instrucciones de instalación
+- [ ] Comentarios en lógica compleja
+- [ ] JSDoc en funciones públicas
+
+---
+
+## 🚨 ERRORES CRÍTICOS A EVITAR
+
+### 1. Exponer Costos a Usuarios No Autorizados
+```typescript
+// ❌ NUNCA hacer esto
+return recipe; // Sin filtrar costos
+
+// ✅ SIEMPRE hacer esto
+return filterRecipeData(recipe, currentUserId);
+```
+
+### 2. Rutas Sin Autenticación
+```typescript
+// ❌ NUNCA hacer esto
+router.delete('/recipes/:id', deleteRecipe);
+
+// ✅ SIEMPRE hacer esto
+router.delete('/recipes/:id', authenticate, deleteRecipe);
+```
+
+### 3. Usar `any` en TypeScript
+```typescript
+// ❌ NUNCA hacer esto
+function process(data: any): any { }
+
+// ✅ SIEMPRE hacer esto
+function process(data: Recipe): RecipeResponse { }
+```
+
+### 4. Sin Validación de Datos
+```typescript
+// ❌ NUNCA hacer esto
+await prisma.receta.create({ data: req.body });
+
+// ✅ SIEMPRE hacer esto
+const validatedData = RecipeSchema.parse(req.body);
+await prisma.receta.create({ data: validatedData });
+```
+
+### 5. Formato de Respuesta Inconsistente
+```typescript
+// ❌ NUNCA hacer esto
+return res.json(recipe);
+return res.json({ recipe });
+return res.json({ ok: true, data: recipe });
+
+// ✅ SIEMPRE hacer esto
+return res.json({
+  success: true,
+  data: recipe
+});
+```
+
+---
+
+## 📞 PROTOCOLO DE DUDAS
+
+Si durante la implementación surge una duda:
+
+1. **NO ASUMIR**: Preguntar antes de implementar
+2. **DOCUMENTAR**: Si tomas una decisión, explicar por qué en un comentario
+3. **VALIDAR**: Si no estás seguro de la seguridad, es mejor preguntar
+
+Ejemplo de pregunta válida:
+```
+"En el endpoint GET /recipes/:id, ¿debo filtrar los costos también si 
+la receta es PRIVADA y otro usuario la solicita? Actualmente retorno 404,
+pero podría retornar 403. ¿Cuál es la mejor práctica?"
+```
+
+---
+
+## 🎯 RESUMEN EJECUTIVO
+
+**3 REGLAS DE ORO:**
+
+1. **PRIVACIDAD DE COSTOS ES SAGRADA**  
+   Los costos NUNCA se exponen a usuarios no autorizados. Siempre verificar propiedad.
+
+2. **TODO DEBE ESTAR TIPADO**  
+   TypeScript estricto, sin `any`, con validaciones Zod.
+
+3. **CÓDIGO COMPLETO Y FUNCIONAL**  
+   No omitir partes, no usar comentarios "// ... resto del código".
+
+---
+
+**FIN DEL DOCUMENTO DE ESTÁNDARES**
+
+---
+
+Este documento es la **ley del proyecto**. Todos los agentes de IA deben respetarlo estrictamente. Cualquier código generado que no cumpla estos estándares debe ser rechazado y corregido.

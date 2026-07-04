@@ -1,0 +1,15 @@
+version: '3.8'
+services:
+  server:
+    build: .
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./src:/usr/src/app/src:ro
+      - ./db.sqlite:/usr/src/app/db.sqlite
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - JWT_SECRET=change_me_development_secret
+    command: npm start
+    restart: unless-stopped
